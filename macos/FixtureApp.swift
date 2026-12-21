@@ -59,6 +59,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--overlay") {
             showNotice()
         }
+        if let index = CommandLine.arguments.firstIndex(of: "--notice-after"),
+           index + 1 < CommandLine.arguments.count,
+           let delay = Double(CommandLine.arguments[index + 1]), delay > 0 {
+            Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { _ in
+                self.showNotice()
+            }
+        }
         if let index = CommandLine.arguments.firstIndex(of: "--seconds"),
            index + 1 < CommandLine.arguments.count,
            let seconds = Double(CommandLine.arguments[index + 1]), seconds > 0 {

@@ -47,6 +47,20 @@ If the binding changed, it re-reads and asks again (default once) or returns
 covers a change during decode, rejection without re-read, continuous change,
 focus and display changes, overlay authority and secure-value exclusion.
 
+`zero_core/changes.py` adds `compare_scenes`, a read-only summary of what a
+fresh scene shows changed: added, removed, moved (screen-point delta),
+enabled/secure/non-secure value state, focus, display, app, table sequence and
+truncation. Duplicate labels are paired one-to-one by nearest centre; an old
+answer is never treated as evidence that an effect happened. It reports
+`value changed` without echoing the value and never sees secure values.
+`tests/test_changes.py` covers window movement, one duplicate moving, overlay
+transition, enabled/value/focus/display changes and secure-value exclusion.
+
+The fixture also accepts `--notice-after N`, which reveals the same overlay
+after N seconds so a live trial can read a before scene and an after scene
+from one process. The read-only trial below shows the change and refuses a
+proposal bound to the old scene; no click or type was sent.
+
 Offline checks (no keys or permissions):
 
 ```sh
@@ -70,4 +84,8 @@ Observed on this Mac with Python 3.11.5, Swift 6.4.2 and macOS 26.0: the
 baseline fixture produced `Open`, `Open`, disabled `Save`, secure `Passcode`
 (no value) and `Search invented notes`; `--overlay` produced only the notice
 panel and `Dismiss` plus window entries, so controls behind it had no target
-ids. The Windows UI Automation counterpart is still open.
+ids. With `--notice-after 1 --seconds 6`, reading at 0.4 s and 2.2 s reported
+`changed: added=2 removed=5 moved=0 state=0 focus`: the notice window and
+`Dismiss` were added, the five main controls were removed, focus changed, no
+secret appeared, and a proposal bound to the before scene was refused. The
+Windows UI Automation counterpart is still open.

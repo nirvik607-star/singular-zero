@@ -9,6 +9,25 @@ Read [the release target](docs/PARITY.md) before changing code. The core questio
 - Offscreen tests cover the current preview. Two open requirements from earlier design tests remain red conceptually. The live bar must reach a real planner without falling through to its legacy parser, and a pending plan must lose authority on correction, takeover or a changed target. Only the isolated comparison currently checks proposal binding.
 - The comparison adapts context and parsing components. It has never run either complete upstream controller. Both local runs missed five of seven cases. No clear winner. The shared model has no permission to act on a computer.
 
+## Current plan (Mac loop, 2026-12-21)
+
+Completed on `codex/mac-observation` (pushed to fork, draft PR #1):
+`zero_core/changes.py` read-only scene diff and `--notice-after` live fixture
+overlay check. Live before/after: added=2 (notice, Dismiss), removed=5,
+focus changed, stale old binding refused, no secret leaked. 24 offline tests
+pass. Earlier unsaved update: real-app read-only sampling found Finder’s
+open window exposed only chrome/desktop roles, so actionable coverage there
+is still unproven.
+
+Next smallest parity piece:
+1. Add read-only AX role coverage for common real controls (image, scroll area,
+groups remain containers; tables/outlines/static text labeled where useful)
+without making containers actionable. Offline fixtures first, then read-only
+Finder/real-app checks.
+2. Add spoken-goal understanding fixtures (ordinary wording -> existing
+proposal contract, correction/cancel) in shared core, no model calls.
+3. Keep input actions limited to the disposable fixture unless owner approves.
+
 ## Mac observation update (local branch `codex/mac-observation`)
 
 - Added `zero_core/scenes.py` and `tests/test_scenes.py`: normalized read-only scene with screen-point coordinates, display scale/pixels, focus and content binding. Hidden, unknown, chrome and covered controls get no target ids; secure values are excluded. `decide_and_act` re-reads and asks again or returns `stale` when the binding changes during the model call; it never acts on the old binding.
