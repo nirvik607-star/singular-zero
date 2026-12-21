@@ -19,13 +19,16 @@ pass; live fixture guidance target `(149,724,98,34)` gave outline
 `(146,721,104,40)` and above bubble `(132,680,132,36)` in `1728x1117`.
 Preview compiled and ran 2 s exit 0; screenshot from shell failed, so pixels
 were not independently inspected. No clicks/types/sends/deletes.
+Read-only latency (five cold processes; p95=max here): fixture p50 68.6 ms /
+p95 102.8 ms, 0/5 failures, 8 elements; `--fixture` startup-only p50 8.7 ms /
+p95 11.6 ms; Finder p50 100.1 ms / p95 108.1 ms, 0/5 failures, 39 elements.
 
 Next smallest parity piece:
-1. Measure read-only AX latency on the disposable fixture and Finder (five
-   runs, median/p95, failures) and record honest numbers; include cold Swift
-   startup separately from steady-state if possible. No input.
-2. Keep actions limited to the disposable fixture unless owner approves; next
-   visual iteration can be the preview drawn in-window if pixels need proof.
+1. Add an optional persistent read-only observer session (explicit `--watch N`
+   or similar) to measure steady-state AX latency without cold Swift startup,
+   and keep a change counter. Offline fixtures first; no input.
+2. Then add owner-approved read-only checks on a real app with clear buttons;
+   keep clicks/types/sends/deletes limited to the disposable fixture.
 
 ## Mac observation update (local branch `codex/mac-observation`)
 

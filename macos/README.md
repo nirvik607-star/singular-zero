@@ -120,4 +120,17 @@ main controls and labels were removed, focus changed, no secret appeared, and
 a proposal bound to the before scene was refused. Read-only Finder sampling
 returned 1 window with 39 normalized entries (1 window, 1 scroll area, 37
 labeled images) where the older control-only roles had returned only the
-window entry. The Windows UI Automation counterpart is still open.
+window entry.
+
+Read-only latency, five fresh adapter processes per row on the same machine
+(no input; nearest-rank p95 equals the max for five samples):
+
+| Read | p50 | p95 (max) | Elements | Failures |
+|---|---:|---:|---:|---:|
+| Disposable fixture, kept open | 68.6 ms | 102.8 ms | 8 each | 0/5 |
+| Adapter `--fixture` only (startup + JSON, no AX) | 8.7 ms | 11.6 ms | 6 each | 0/5 |
+| Finder | 100.1 ms | 108.1 ms | 39 each | 0/5 |
+
+These are cold-process command times, not steady-state inside a persistent
+observer; subtracting startup is only a rough estimate (about 60 ms fixture,
+91 ms Finder). The Windows UI Automation counterpart is still open.
