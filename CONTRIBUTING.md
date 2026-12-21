@@ -1,5 +1,23 @@
 # Working across two operating systems
 
+## Update etiquette
+
+Every contributor and agent starts by reading [UPDATES.md](UPDATES.md) and checking `git status --short --branch`. Keep one UTC entry per focused edit group. Commit all related files together when authorized. Git timestamps each commit and connects every changed line to its history. Individual editor saves are outside this log. Avoid timestamp comments throughout source files.
+
+1. Describe what changed, evidence and the next unresolved question in one row of at most 300 characters. Name the platform. Label mocked, simulated, real-model and user-confirmed results accurately. No secrets, transcripts, personal data or raw model output.
+2. From the repository root run the command below, replacing the four arguments. It uses the UTC clock, retains eight rows and makes no network calls. Stage the reviewed files and UPDATES.md together. Check the staged row before committing. Without commit permission, leave the note beside the changes and say what remains local.
+
+```sh
+python -B tools/update.py add "Mac" "Translated AX roles" "Offline fixture passed" "Test stale focus"
+git add -- UPDATES.md
+python -B tools/update.py check
+```
+
+3. For older context use `git log -8 --format="%cI %h %s"` or `git log -1 --format="%cI %h %s" -- path/to/file`. Use `git blame --date=iso-strict -- path/to/file` for a particular line. Detailed evidence belongs in evaluation/ or the relevant guide. Change HANDOFF.md only when the next decision changes.
+4. If another contributor updated main, preserve their entry. Rebase your own topic branch when appropriate and regenerate your newest row against the updated log. Never rewrite shared history to resolve a log conflict. Confirm the pushed commit before reporting it public.
+
+## Parallel development
+
 Use one upstream repository. The Windows owner tests from main. A Mac developer can fork it on GitHub without write access, clone their fork, then add the upstream once. Use a new branch per change.
 
 ```sh

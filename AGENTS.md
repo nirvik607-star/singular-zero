@@ -1,5 +1,9 @@
 # Instructions for developers and coding agents
 
+Start with [UPDATES.md](UPDATES.md) for the last eight changes. Follow [update etiquette](CONTRIBUTING.md#update-etiquette) for every edit, including documentation. Record one UTC summary per focused change using `python -B tools/update.py add`. Include it with the affected files and run `python -B tools/update.py check` on the staged change before committing. When commits are outside scope, still leave a dated note. Keep the handoff short and current.
+
+Reuse first. Inspect the relevant upstream implementation and existing adapters before writing a new subsystem. Explain any gap with a failing test, give the upstream revision and license, and record why a smaller adapter is insufficient. Avoid introducing a parallel planner or desktop owner. A particular user request belongs in evaluation, never in an action recipe.
+
 Read README.md, HANDOFF.md and docs/PARITY.md first. Preserve one-to-one Skydive parity as the sole first release goal. Cost and local optimization follow demonstrated parity. Keep implementation independent and use original assets.
 
 - Before adding code, locate a reusable upstream component in docs/SOURCE-REVIEW.md. Pin revisions, preserve notices and inspect the actual path used, dependencies and data flows. Avoid second desktop owners.
