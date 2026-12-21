@@ -132,6 +132,28 @@ class NormalizeSceneTests(unittest.TestCase):
         self.assertEqual(ctx.exception.status, "not-authorized")
         self.assertIn("no prompt", ctx.exception.message)
 
+    def test_display_roles_are_pointable_for_teaching_but_not_activatable(self):
+        raw = fixture_raw()
+        raw["windows"][0]["elements"] += [
+            {"ref": "caption", "role": "AXStaticText", "title": "", "value": "Quarterly chart",
+             "frame": [130, 360, 220, 20], "enabled": True},
+            {"ref": "legend", "role": "AXImage", "title": "Legend icon",
+             "frame": [430, 360, 24, 24], "enabled": True},
+            {"ref": "container", "role": "AXGroup", "title": "Outer container",
+             "frame": [120, 160, 640, 220], "enabled": True},
+        ]
+        scene = normalize_scene(raw)
+        caption = next(el for el in scene.elements if el["label"] == "Quarterly chart")
+        self.assertEqual(caption["role"], "statictext")
+        self.assertNotIn("value", caption)  # text became the label, not a duplicate value
+        legend = next(el for el in scene.elements if el["label"] == "Legend icon")
+        self.assertEqual(legend["role"], "image")
+        self.assertNotIn("Outer container", [el["label"] for el in scene.elements])
+        for target in (caption["n"], legend["n"]):
+            self.assertIsNotNone(check_proposal(scene, Proposal(scene.binding, "point", target)))
+            with self.assertRaises(SceneError):
+                check_proposal(scene, Proposal(scene.binding, "activate", target))
+
     def test_secure_or_disabled_targets_lack_authority(self):
         scene = normalize_scene(fixture_raw())
         passcode = next(el for el in scene.elements if el["label"] == "Passcode")

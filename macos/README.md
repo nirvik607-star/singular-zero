@@ -38,6 +38,14 @@ reported as `not-authorized`, never prompted. Values of secure fields are not
 read. Native element references stay in the raw snapshot; coordinates are
 screen points with the display's scale, pixel size and index recorded.
 
+`zero_core/scenes.py` also keeps read-only display roles (`image`,
+`statictext`, `scrollarea`, `table`, `outline`, `list`) so real apps with sparse
+controls still produce labeled, pointable evidence for teaching. Those roles
+can be `point` targets but are never `activate` targets; unlabeled generic
+containers such as `AXGroup` stay out of the target table. Text runs and images
+may take their label from their non-secure value; a value equal to the label is
+not duplicated.
+
 The shared half lives in `zero_core/scenes.py`. It numbers roles and labels,
 keeps duplicate labels as separate targets, filters hidden, unknown, window
 chrome and covered controls, and hashes the whole scene, including display
@@ -82,10 +90,13 @@ swiftc -O macos/AXScene.swift -o /tmp/zero-axscene
 
 Observed on this Mac with Python 3.11.5, Swift 6.4.2 and macOS 26.0: the
 baseline fixture produced `Open`, `Open`, disabled `Save`, secure `Passcode`
-(no value) and `Search invented notes`; `--overlay` produced only the notice
-panel and `Dismiss` plus window entries, so controls behind it had no target
-ids. With `--notice-after 1 --seconds 6`, reading at 0.4 s and 2.2 s reported
-`changed: added=2 removed=5 moved=0 state=0 focus`: the notice window and
-`Dismiss` were added, the five main controls were removed, focus changed, no
-secret appeared, and a proposal bound to the before scene was refused. The
-Windows UI Automation counterpart is still open.
+(no value), `Search invented notes` and non-actionable static text; `--overlay`
+produced only the notice window, caption, `Dismiss` and window entries, so
+controls behind it had no target ids. With `--notice-after 1 --seconds 6`,
+readings at 0.4 s and 2.2 s reported `changed: added=4 removed=7 moved=0
+state=0 focus`: notice window/caption/`Dismiss`/panel title were added, the
+main controls and labels were removed, focus changed, no secret appeared, and
+a proposal bound to the before scene was refused. Read-only Finder sampling
+returned 1 window with 39 normalized entries (1 window, 1 scroll area, 37
+labeled images) where the older control-only roles had returned only the
+window entry. The Windows UI Automation counterpart is still open.

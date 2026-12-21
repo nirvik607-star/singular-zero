@@ -43,6 +43,13 @@ ROLE_MAP = {
     "AXSlider": "slider",
     "AXIncrementor": "incrementor",
     "AXColorWell": "colorwell",
+    # Read-only display roles can be pointed at for teaching, never activated.
+    "AXImage": "image",
+    "AXStaticText": "statictext",
+    "AXScrollArea": "scrollarea",
+    "AXTable": "table",
+    "AXOutline": "outline",
+    "AXList": "list",
 }
 ACTIVATE_ROLES = frozenset({"button", "checkbox", "radiobutton", "menuitem", "menubutton",
                             "popupbutton", "link", "disclosuretriangle", "tab", "slider"})
@@ -250,17 +257,18 @@ def normalize_scene(raw: dict[str, Any]) -> Scene:
             secure = bool(item.get("secure") is True or raw_role == "AXSecureTextField"
                           or item.get("subrole") in ("AXSecureTextField", "AXSecureTextFieldRole"))
             n = len(elements) + 1
+            label = _text(item.get("title")) or _text(item.get("description"))
+            value = "" if secure else _text(item.get("value"))
+            if not label and raw_role in ("AXStaticText", "AXImage"):
+                label = value  # a text run or icon exposes its text through AXValue
             el: dict[str, Any] = {
-                "n": n, "role": role,
-                "label": _text(item.get("title")) or _text(item.get("description")) or "",
+                "n": n, "role": role, "label": label or "",
                 "x": box[0], "y": box[1], "w": box[2], "h": box[3],
                 "enabled": item.get("enabled") is not False,
                 "secure": secure,
             }
-            if not secure:
-                value = _text(item.get("value"))
-                if value:
-                    el["value"] = value
+            if value and value != label:
+                el["value"] = value
             elements.append(el)
             eref = item.get("ref")
             if isinstance(eref, str):

@@ -12,21 +12,21 @@ Read [the release target](docs/PARITY.md) before changing code. The core questio
 ## Current plan (Mac loop, 2026-12-21)
 
 Completed on `codex/mac-observation` (pushed to fork, draft PR #1):
-`zero_core/changes.py` read-only scene diff and `--notice-after` live fixture
-overlay check. Live before/after: added=2 (notice, Dismiss), removed=5,
-focus changed, stale old binding refused, no secret leaked. 24 offline tests
-pass. Earlier unsaved update: real-app read-only sampling found Finder’s
-open window exposed only chrome/desktop roles, so actionable coverage there
-is still unproven.
+read-only scene diff, `--notice-after` live fixture overlay check, and
+read-only display-role coverage (`image`, `statictext`, `scrollarea`,
+`table`, `outline`, `list`). Live before/after with current roles:
+added=4, removed=7, focus changed, stale old binding refused, no secret
+leaked. Read-only Finder now yields 39 normalized entries (1 window,
+1 scrollarea, 37 labeled images). 25 offline tests pass. No input actions.
 
 Next smallest parity piece:
-1. Add read-only AX role coverage for common real controls (image, scroll area,
-groups remain containers; tables/outlines/static text labeled where useful)
-without making containers actionable. Offline fixtures first, then read-only
-Finder/real-app checks.
-2. Add spoken-goal understanding fixtures (ordinary wording -> existing
-proposal contract, correction/cancel) in shared core, no model calls.
-3. Keep input actions limited to the disposable fixture unless owner approves.
+1. Add shared spoken-goal understanding fixtures: ordinary phrasing and
+corrections map to the existing proposal contract (`focus`, `activate`,
+`point`, `ask`, `skip`), with ambiguous/negative/held-out cases. No model
+calls, no phrase shortcuts in product code; evaluate a simple baseline
+honestly against the fixtures.
+2. Then add read-only checks on another real Mac app with actionable
+controls, and report gaps without clicking.
 
 ## Mac observation update (local branch `codex/mac-observation`)
 
