@@ -1,0 +1,18 @@
+# Continue development here
+
+Read [the release target](docs/PARITY.md) before changing code. The core question is whether an AI can select the right desktop operation from current evidence across unfamiliar contexts. Early work optimized the interpreter of particular commands. That produced good parser scores even when people saw the wrong outcome. Keep the Windows bar available as a reference while comparing existing agents.
+
+## Where we stopped
+
+- The Windows path is `Zero.cmd → main.py --bar → Bar(Studio) → voice.py → finish_phrase → local routing → target.py`. Read [the evidence map](evaluation/baseline.md). The known successful foreground and dictation trials belong to earlier private builds. Fresh installs have not been verified with live speech.
+- A request to see the desktop's open windows produced a numbered list. The person wanted the system's native overview. Treat this as a semantic and visual outcome test. Do not add a phrase-to-shortcut mapping. Require the planner to choose a native operation given the OS and current capabilities. Inspect the resulting state independently.
+- Offscreen tests cover the current preview. Two open requirements from earlier design tests remain red conceptually. The live bar must reach a real planner without falling through to its legacy parser, and a pending plan must lose authority on correction, takeover or a changed target. Only the isolated comparison currently checks proposal binding.
+- The comparison adapts context and parsing components. It has never run either complete upstream controller. Both local runs missed five of seven cases. No clear winner. The shared model has no permission to act on a computer.
+
+## Next three pull requests
+
+1. **Shared inference**. Review [candidate boundaries](evaluation/candidates.md). Run the same two contexts on one authorized capable model, record exact model ID, configuration, time, token counts, failures and cost. Try the upstream decision loops with a recorder substituted for every tool. With the planner disabled, verify zero proposals. Keep the same safety and scoring rules. A specific site or app must never be an action name.
+2. **Mac and Windows observation**, in parallel. Start with a disposable view containing two panes with repeated labels, a secure field, a transient overlay and a layout change. Add fixture builders on both platforms and compare their normalized outputs. Keep the OS reference locally. Redact before serialization. Add a target revision that changes on cover, reveal and focus changes even when geometry returns to its previous value.
+3. **Closed-loop simulation**. Run a full candidate against a changing fake desktop. Separate actions from independent observations. Model a no-op, successful change, unexpected dialog, stale control and interrupted write. Stop on an uncertain effect. Use the results to choose a core and document rejected alternatives. Only then wire the winner behind a reversible preview option and run user-led isolated trials.
+
+Record new findings here and keep owner-only measurements private. Do not bring private project history, provider balances, live transcripts or binaries into the repository.
