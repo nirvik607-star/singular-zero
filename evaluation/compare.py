@@ -7,7 +7,8 @@ import statistics
 import subprocess
 import time
 
-from zero_core.proposals import ADAPTERS, read, render
+from zero_core.proposals import ADAPTERS, render
+from zero_core.revisions import Revisions, Revoked
 from .cases import CASES
 
 GRAMMAR = r'''root ::= "{\"action\":\"" action "\",\"target\":" [0-9]+ "}"
@@ -26,20 +27,29 @@ def local(exe, model, system, prompt):
     return data.strip().removeprefix(">").strip().removesuffix("[end of text]").strip()
 
 
-def run(adapter, name, invoke):
+def run(adapter, name, invoke, *, revisions=None):
     obs, expected = CASES[name]
-    token = obs.binding()
-    system, prompt = render(adapter, obs)
+    revisions = revisions or Revisions(obs)
+    if invoke is None:
+        revisions.stop()
+        return dict(adapter=adapter, case=name, result="disabled", elapsed_ms=0, usage={})
+    ticket, current = revisions.begin()
+    if current.binding() != obs.binding():
+        raise ValueError("observation does not match case")
+    system, prompt = render(adapter, current)
     start = time.perf_counter()
     usage = {}
     try:
         raw, usage = invoke(system, prompt)
     except (OSError, TimeoutError, ValueError, subprocess.SubprocessError):
+        revisions.stop()
         result = "provider_error"
     else:
         try:
-            plan = read(raw, token, obs)
+            plan = revisions.consume(ticket, raw)
             result = "match" if plan == expected else "wrong"
+        except Revoked as exc:
+            result = str(exc)
         except ValueError:
             result = "invalid"
     ms = round((time.perf_counter()-start)*1000)

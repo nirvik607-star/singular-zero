@@ -14,9 +14,10 @@ Describe a result in ordinary language. Zero should understand the current deskt
 ```sh
 python -B -m unittest discover -s tests
 python -B -m evaluation.compare --case correction
+python -B -m evaluation.loop_trial
 ```
 
-The second command prints both model inputs. It does **no inference** by default. See the [measured comparison](evaluation/baseline.md) and [opt-in model instructions](docs/PROVIDERS.md).
+The second command prints both model inputs. The third runs both outer loops on scripted changes with an in-memory recorder. Both default to **no inference**. See [single-step results](evaluation/baseline.md), [changing-screen results](evaluation/loop-results.md) and [opt-in model instructions](docs/PROVIDERS.md).
 
 | Area | Current status | First contribution |
 | --- | --- | --- |

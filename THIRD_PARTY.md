@@ -4,6 +4,8 @@
 
 The portable comparison uses these adapted, isolated Python extracts. Each file identifies its changes.
 
+The [Jump Master loop](zero_core/upstream/jump_loop.py) extracts [Freefall outer stepping and checks](https://github.com/nadkilani/jump-master/blob/13159a7f0f3a4d2d9b0bdc71a60b3e6c83151cad/src/freefall/brain/loop.py) under [MIT](zero_core/upstream/LICENSE-jump-master). The [LocalDive loop](zero_core/upstream/localdive_loop.py) extracts [AgentLoop.run and validation](https://github.com/harvestingmoon/localdive/blob/d87c8bd661049e81086d6fbfc3aeab831435d74d/src/localdive/agent/loop.py) under [Apache 2.0](zero_core/upstream/LICENSE-localdive). Desktop imports and service dependencies were removed and replaced with isolated comparison interfaces.
+
 | Source and revision | Extract | License |
 | --- | --- | --- |
 | [Freefall](https://github.com/fetw882/freefall/tree/9f5b93e08939096f24f5ef9637358421c5c2d7fe/src/freefall) | [commands and element tables](zero_core/upstream/freefall_table.py) | [MIT](zero_core/upstream/LICENSE-freefall) |

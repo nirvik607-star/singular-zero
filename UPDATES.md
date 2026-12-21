@@ -4,5 +4,6 @@ Read the newest entries first. Each row covers one focused change. Earlier rows 
 
 | UTC | Area | Change | Evidence | Next |
 | --- | --- | --- | --- | --- |
+| 2026-12-21T22:28:35Z | Shared | Ran Jump Master and LocalDive loops with simulated screens and single-use targets | Gemma passed 1/4 real-model trials. Stale actions blocked in replay | Compare stronger models before choosing an engine |
 | 2026-12-21T22:28:19Z | Shared | Added UTC edit notes, a staged check and reuse rules | Offline log tests cover recency, size and preserved history | Check each future update with the changed files |
 | 2026-12-21T21:42:51Z | Shared | Published Windows preview, Mac observer and two model contexts | Gemma matched 2/7 per context, Mac build unverified | Exercise both decision loops |
