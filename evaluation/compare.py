@@ -58,7 +58,7 @@ def run(adapter, name, invoke, *, revisions=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--provider", choices=("inspect", "local", "openai", "anthropic", "nim"), default="inspect")
+    p.add_argument("--provider", choices=("inspect", "local", "gemini", "openai", "anthropic", "nim"), default="inspect")
     p.add_argument("--adapter", choices=ADAPTERS)
     p.add_argument("--case", choices=tuple(CASES))
     p.add_argument("--model")

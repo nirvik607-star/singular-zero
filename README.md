@@ -1,5 +1,7 @@
 # Singular Zero
 
+[Latest UTC updates](UPDATES.md) · [Developer handoff](HANDOFF.md) · [Mac setup](macos/README.md) · [Windows setup](windows/README.md)
+
 A voice and screen copilot for Windows and macOS. The first release target is **one-to-one parity with ChatGPT Skydive** across features, speed, interaction, appearance and feel. Zero is an independent project. Parity is a goal, and the current build falls well short.
 
 Describe a result in ordinary language. Zero should understand the current desktop, decide how to accomplish it, work across apps, verify changes and yield instantly when interrupted. It should be just as useful when you ask it to show you how. New wording, a different website or an unfamiliar creative tool should work without adding a recipe.
@@ -18,6 +20,8 @@ python -B -m evaluation.loop_trial
 ```
 
 The second command prints both model inputs. The third runs both outer loops on scripted changes with an in-memory recorder. Both default to **no inference**. See [single-step results](evaluation/baseline.md), [changing-screen results](evaluation/loop-results.md) and [opt-in model instructions](docs/PROVIDERS.md).
+
+For an authorized hosted comparison, use the [paired Gemini or OpenAI trial](docs/PROVIDERS.md#paired-comparison). Read [what would change our architecture decision](evaluation/pressure-tests.md) before spending credits or training a local model.
 
 | Area | Current status | First contribution |
 | --- | --- | --- |

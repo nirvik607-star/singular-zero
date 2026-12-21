@@ -1,5 +1,7 @@
 # Continue development here
 
+Read [the rolling UTC record](UPDATES.md) first. The [paired provider runner](docs/PROVIDERS.md#paired-comparison) is ready for authorized synthetic trials. Treat the local baseline, simulated results and paid provider evidence separately. Consult [the architecture tests](evaluation/pressure-tests.md) before picking a core or building a model.
+
 Read [the release target](docs/PARITY.md) before changing code. The core question is whether an AI can select the right desktop operation from current evidence across unfamiliar contexts. Early work optimized the interpreter of particular commands. That produced good parser scores even when people saw the wrong outcome. Keep the Windows bar available as a reference while comparing existing agents.
 
 ## Where we stopped

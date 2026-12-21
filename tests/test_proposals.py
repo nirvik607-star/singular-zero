@@ -58,6 +58,8 @@ class Comparison(unittest.TestCase):
     def test_one_synthetic_request_and_no_redirect(self):
         payload = '{"action":"ask","target":0}'
         responses = {
+            "gemini": dict(candidates=[dict(finishReason="STOP", content=dict(parts=[dict(text=payload)]))],
+                           usageMetadata=dict(promptTokenCount=41, candidatesTokenCount=9)),
             "openai": dict(status="completed", output=[dict(type="message", content=[
                 dict(type="output_text", text=payload)])]),
             "anthropic": dict(stop_reason="end_turn", content=[dict(type="text", text=payload)]),
@@ -70,10 +72,11 @@ class Comparison(unittest.TestCase):
                 response = conn.getresponse.return_value
                 response.status = 200
                 response.read.return_value = json.dumps(responses[name]).encode()
-                self.assertEqual(request(name, "demo", "system", "task")[0], payload)
+                model = "gemini-3.8-flash" if name == "gemini" else "demo"
+                self.assertEqual(request(name, model, "system", "task")[0], payload)
                 constructor.assert_called_once_with(host, timeout=30)
-                self.assertEqual(conn.request.call_args.args[:2], ("POST", path))
+                self.assertEqual(conn.request.call_args.args[:2], ("POST", path.format(model=model)))
                 response.status = 302
                 with self.assertRaises(ValueError):
-                    request(name, "demo", "system", "task")
+                    request(name, model, "system", "task")
                 self.assertEqual(conn.request.call_count, 2)
