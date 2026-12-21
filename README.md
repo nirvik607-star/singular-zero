@@ -21,7 +21,7 @@ The second command prints both model inputs. It does **no inference** by default
 | Area | Current status | First contribution |
 | --- | --- | --- |
 | [Windows](windows/README.md) | 1221.6 preview with local voice, limited routing and guarded execution. Bring your own voice assets. | Translate a fabricated UI Automation tree into the shared table and prove stale references fail. |
-| [macOS](macos/README.md) | Read-only Swift inventory and synthetic smoke test. No desktop controller yet. | Translate a fabricated Accessibility tree, then compare on a disposable local app. |
+| [macOS](macos/README.md) | Read-only Swift inventory, disposable AppKit fixture and read-only Accessibility scene adapter. No desktop controller yet. | Compare the normalized scene on Windows UI Automation and test changing-screen decisions. |
 | [Shared](evaluation/contracts.md) | Proposal comparison, independent of both desktops. No actuator. | Compare stronger models against the identical tasks and extend to changing observations. |
 
 Use one repo, one main branch and small cross-platform pull requests. [Contribution guide](CONTRIBUTING.md) · [Candidate audits](evaluation/candidates.md) · [Fork survey](docs/SOURCE-REVIEW.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY.md).

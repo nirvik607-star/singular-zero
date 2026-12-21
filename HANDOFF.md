@@ -9,6 +9,12 @@ Read [the release target](docs/PARITY.md) before changing code. The core questio
 - Offscreen tests cover the current preview. Two open requirements from earlier design tests remain red conceptually. The live bar must reach a real planner without falling through to its legacy parser, and a pending plan must lose authority on correction, takeover or a changed target. Only the isolated comparison currently checks proposal binding.
 - The comparison adapts context and parsing components. It has never run either complete upstream controller. Both local runs missed five of seven cases. No clear winner. The shared model has no permission to act on a computer.
 
+## Mac observation update (local branch `codex/mac-observation`)
+
+- Added `zero_core/scenes.py` and `tests/test_scenes.py`: normalized read-only scene with screen-point coordinates, display scale/pixels, focus and content binding. Hidden, unknown, chrome and covered controls get no target ids; secure values are excluded. `decide_and_act` re-reads and asks again or returns `stale` when the binding changes during the model call; it never acts on the old binding.
+- Added `macos/FixtureApp.swift` (disposable AppKit fixture) and `macos/AXScene.swift` (read-only Accessibility adapter; explicit `--pid`/`--app-name`, reports `not-authorized` without prompting, records display and focus, never uses inventory positions for input).
+- Offline suite and both Swift fixtures passed on this Mac (Python 3.11.5, Swift 6.4.2). Owner-run baseline and `--overlay` reads produced the expected normalized scenes. No Windows UIA port yet; nothing pushed.
+
 ## Next three pull requests
 
 1. **Shared inference**. Review [candidate boundaries](evaluation/candidates.md). Run the same two contexts on one authorized capable model, record exact model ID, configuration, time, token counts, failures and cost. Try the upstream decision loops with a recorder substituted for every tool. With the planner disabled, verify zero proposals. Keep the same safety and scoring rules. A specific site or app must never be an action name.

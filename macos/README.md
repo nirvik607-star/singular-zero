@@ -25,3 +25,49 @@ swift macos/Observe.swift --running-apps | python3 -B -m evaluation.check_invent
 5. Reuse the shared model comparison. Keep private app data out of it. No additional planner, credential flow, global shortcut or desktop executor.
 
 Read [the engine decision](../evaluation/candidates.md) before importing a full upstream. The goal is a complete native copilot on each platform.
+
+## Read-only scene adapter in this branch
+
+`macos/FixtureApp.swift` is the disposable AppKit fixture: invented text, two
+`Open` buttons in separate panes, one secure `Passcode` field, an unknown box,
+a hidden `Archive` button, a disabled `Save` button, a movable window and a
+floating transient notice panel (`--overlay`). `macos/AXScene.swift` reads it
+through Accessibility only, never sets an attribute or performs an action.
+`--pid` and `--app-name` are explicit live options; missing permission is
+reported as `not-authorized`, never prompted. Values of secure fields are not
+read. Native element references stay in the raw snapshot; coordinates are
+screen points with the display's scale, pixel size and index recorded.
+
+The shared half lives in `zero_core/scenes.py`. It numbers roles and labels,
+keeps duplicate labels as separate targets, filters hidden, unknown, window
+chrome and covered controls, and hashes the whole scene, including display
+and focus. `decide_and_act` reads the scene before and after the model call.
+If the binding changed, it re-reads and asks again (default once) or returns
+`stale`; `act` is never called with an old binding. `tests/test_scenes.py`
+covers a change during decode, rejection without re-read, continuous change,
+focus and display changes, overlay authority and secure-value exclusion.
+
+Offline checks (no keys or permissions):
+
+```sh
+python3 -B -m unittest discover -s tests
+swift macos/Observe.swift --fixture | python3 -B -m evaluation.check_inventory --fixture
+swift macos/AXScene.swift --fixture | python3 -B -m zero_core.scenes
+```
+
+Owner-run read-only fixture check (the fixture prints no data; all text is
+invented). It needs existing Accessibility permission for the shell/tool that
+runs `zero-axscene`; no prompt is shown.
+
+```sh
+swiftc -O macos/FixtureApp.swift -o /tmp/zero-fixture
+swiftc -O macos/AXScene.swift -o /tmp/zero-axscene
+/tmp/zero-fixture --seconds 12 &
+/tmp/zero-axscene --pid $! | python3 -B -m zero_core.scenes
+```
+
+Observed on this Mac with Python 3.11.5, Swift 6.4.2 and macOS 26.0: the
+baseline fixture produced `Open`, `Open`, disabled `Save`, secure `Passcode`
+(no value) and `Search invented notes`; `--overlay` produced only the notice
+panel and `Dismiss` plus window entries, so controls behind it had no target
+ids. The Windows UI Automation counterpart is still open.
