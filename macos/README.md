@@ -69,6 +69,17 @@ after N seconds so a live trial can read a before scene and an after scene
 from one process. The read-only trial below shows the change and refuses a
 proposal bound to the old scene; no click or type was sent.
 
+`zero_core/guidance.py` computes read-only teaching geometry for one enabled,
+non-secure target: a three-point expanded outline clamped to the display, the
+target anchor in screen points, and a short single-line bubble placed above,
+below, right or left when it fits inside an eight-point margin (otherwise
+clamped inside). It never draws or injects input; secure targets and disabled
+targets produce no hint. `tests/test_guidance.py` covers placement around all
+edges, large targets, clipping, JSON output and secret/disabled exclusion.
+From a live read-only fixture snapshot, `Open` at `(149,724,98,34)` points
+gave outline `(146,721,104,40)`, anchor `(198,741)` and an above bubble
+`(132,680,132,36)` inside `1728x1117` screen points.
+
 Offline checks (no keys or permissions):
 
 ```sh

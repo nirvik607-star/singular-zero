@@ -13,21 +13,20 @@ Read [the release target](docs/PARITY.md) before changing code. The core questio
 
 Completed on `codex/mac-observation` (pushed to fork, draft PR #1):
 read-only scene diff, delayed-overlay fixture check, display-role coverage,
-and shared spoken-goal fixtures with a lexical floor. Latest evidence:
-25 scene tests plus 3 speech tests (28 offline total); live before/after
-added=4 removed=7 focus changed, stale old binding refused, no secret
-leaked; Finder read-only returned 39 normalized entries. Spoken-goal
-baseline scored 10/14 (71.4%): clear 3/3, correction 1/2, held-out 1/4;
-misses asked rather than acting wrong. See `evaluation/speech.md`.
+spoken-goal fixtures with a lexical floor (10/14), and read-only teaching
+geometry (`zero_core/guidance.py`: outline, anchor, bounded bubble). Latest:
+35 offline tests pass; live read-only fixture snapshot gave `Open` at
+`(149,724,98,34)` points with outline `(146,721,104,40)`, anchor `(198,741)`
+and above bubble `(132,680,132,36)` inside `1728x1117`. No drawing/input.
 
 Next smallest parity piece:
-1. Add read-only pointing/teaching hints on Mac: from a normalized Scene
-   target, compute a screen-point outline and short bubble placement that
-   stays inside the display, without drawing or input yet. Shared geometry
-   tests first; then a disposable read-only overlay preview behind an
-   explicit option if a window is needed.
-2. Keep clicks/types/sends/deletes limited to the disposable fixture unless
-   owner approves; record latency for real AX reads.
+1. Add a transparent, click-through teaching preview overlay behind an
+   explicit `--preview` option on the disposable fixture (or separate tiny
+   Swift preview) that renders one guidance JSON outline + bubble in screen
+   points. No focus stealing, no input; test geometry offline first.
+2. Measure read-only AX latency on fixture/Finder and record honest numbers;
+   keep clicks/types/sends/deletes limited to the disposable fixture unless
+   owner approves.
 
 ## Mac observation update (local branch `codex/mac-observation`)
 
