@@ -13,20 +13,19 @@ Read [the release target](docs/PARITY.md) before changing code. The core questio
 
 Completed on `codex/mac-observation` (pushed to fork, draft PR #1):
 read-only scene diff, delayed-overlay fixture check, display-role coverage,
-spoken-goal fixtures with a lexical floor (10/14), and read-only teaching
-geometry (`zero_core/guidance.py`: outline, anchor, bounded bubble). Latest:
-35 offline tests pass; live read-only fixture snapshot gave `Open` at
-`(149,724,98,34)` points with outline `(146,721,104,40)`, anchor `(198,741)`
-and above bubble `(132,680,132,36)` inside `1728x1117`. No drawing/input.
+spoken-goal fixtures with lexical floor (10/14), teaching geometry, and a
+click-through `macos/GuidancePreview.swift` overlay. Latest: 35 offline tests
+pass; live fixture guidance target `(149,724,98,34)` gave outline
+`(146,721,104,40)` and above bubble `(132,680,132,36)` in `1728x1117`.
+Preview compiled and ran 2 s exit 0; screenshot from shell failed, so pixels
+were not independently inspected. No clicks/types/sends/deletes.
 
 Next smallest parity piece:
-1. Add a transparent, click-through teaching preview overlay behind an
-   explicit `--preview` option on the disposable fixture (or separate tiny
-   Swift preview) that renders one guidance JSON outline + bubble in screen
-   points. No focus stealing, no input; test geometry offline first.
-2. Measure read-only AX latency on fixture/Finder and record honest numbers;
-   keep clicks/types/sends/deletes limited to the disposable fixture unless
-   owner approves.
+1. Measure read-only AX latency on the disposable fixture and Finder (five
+   runs, median/p95, failures) and record honest numbers; include cold Swift
+   startup separately from steady-state if possible. No input.
+2. Keep actions limited to the disposable fixture unless owner approves; next
+   visual iteration can be the preview drawn in-window if pixels need proof.
 
 ## Mac observation update (local branch `codex/mac-observation`)
 

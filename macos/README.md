@@ -80,6 +80,16 @@ From a live read-only fixture snapshot, `Open` at `(149,724,98,34)` points
 gave outline `(146,721,104,40)`, anchor `(198,741)` and an above bubble
 `(132,680,132,36)` inside `1728x1117` screen points.
 
+`macos/GuidancePreview.swift` is the optional click-through preview: it reads
+one guidance JSON file, draws the outline, anchor and short bubble on a
+borderless transparent floating window for `--seconds N`, ignores mouse events,
+never activates or steals focus and exits. Usage is
+`GuidancePreview --file guidance.json --seconds 2`. It typechecks/compiles and
+ran for two seconds against live fixture guidance with exit 0. A shell
+`screencapture` attempt could not create an image from the display, so the
+rendered pixels were not independently inspected; only geometry and process
+run were verified. No click, type, send or delete is performed.
+
 Offline checks (no keys or permissions):
 
 ```sh
