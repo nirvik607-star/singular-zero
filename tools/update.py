@@ -48,12 +48,43 @@ def updated(previous, fields, now):
     return result
 
 
+def _stamp(row):
+    return row.split(" | ", 1)[0][2:]
+
+
 def verify(previous, current):
     old, new = parse(previous), parse(current)
     if not new or new[0] in old or (old and new[1:] != old[:KEEP-1]):
         raise ValueError("prepend one fresh update and keep recent history")
-    if old and new[0].split(" | ")[0] < old[0].split(" | ")[0]:
+    if old and _stamp(new[0]) < _stamp(old[0]):
         raise ValueError("new entry predates the latest update")
+
+
+def verify_range(previous, current):
+    old, new = parse(previous), parse(current)
+    if not new:
+        raise ValueError("UPDATES.md must contain at least one update row")
+    stamps = [_stamp(row) for row in new]
+    for earlier, later in zip(stamps, stamps[1:]):
+        if earlier < later:
+            raise ValueError("UPDATES.md timestamps must be non-increasing from top to bottom")
+    if not old:
+        return
+    if _stamp(new[0]) < _stamp(old[0]):
+        raise ValueError("newest entry predates the base branch latest update")
+    old_set = set(old)
+    for k in range(1, min(len(new), KEEP) + 1):
+        if any(row in old_set for row in new[:k]):
+            continue
+        if new[k:] == old[:KEEP - k]:
+            return
+    raise ValueError("prepend 1..8 fresh updates and preserve non-evicted base history")
+
+
+def _read_ref_file(ref):
+    if ref and git("ls-tree", "--name-only", ref, FILE).strip():
+        return git("show", f"{ref}:{FILE}")
+    return HEADER
 
 
 def main():
@@ -63,7 +94,9 @@ def main():
     for field in ("area", "change", "evidence", "next"):
         add.add_argument(field)
     cmds.add_parser("recent")
-    cmds.add_parser("check")
+    check = cmds.add_parser("check")
+    check.add_argument("--base", help="Git ref to compare multi-commit PR UPDATES.md against")
+    check.add_argument("--head", help="Optional git ref for current UPDATES.md (defaults to working tree)")
     args = p.parse_args()
     path = ROOT / FILE
     if args.command == "recent":
@@ -73,8 +106,13 @@ def main():
         new = updated(old, [args.area, args.change, args.evidence, args.next], datetime.now(timezone.utc))
         path.write_text(new, encoding="utf-8", newline="\n")
         print(parse(new)[0])
+    elif args.base:
+        previous = _read_ref_file(args.base)
+        current = _read_ref_file(args.head) if args.head else path.read_text(encoding="utf-8")
+        verify_range(previous, current)
+        print(f"Update range checked against {args.base}.")
     else:
-        previous = git("show", "HEAD:" + FILE) if git("ls-tree", "--name-only", "HEAD", FILE).strip() else HEADER
+        previous = _read_ref_file("HEAD")
         verify(previous, git("show", ":" + FILE))
         print("Staged update checked.")
 

@@ -32,3 +32,10 @@ dist/
 build/
 captures/
 recordings/
+*.jsonl
+*.dpapi
+*.mcpb
+*.msi
+*.bin
+*.pt
+.local-secrets/
