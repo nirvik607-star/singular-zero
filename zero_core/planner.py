@@ -277,6 +277,8 @@ class DripFeedRouter:
         if prov == "local" and self.r1_local_port is None and self.transport_fn is None:
             raise PlannerError("local_endpoint_unavailable")
         fn = self.transport_fn or call_provider
+        if model == "gemini-3.8-flash" and thinking == "MINIMAL":
+            thinking = "LOW"
         return fn(prov, model, system, prompt, key=self.api_key, thinking_level=thinking,
                   cache_write_opt_out=opt_out, roi_image_b64=roi_b64,
                   local_port=self.r1_local_port, ledger=self.ledger)

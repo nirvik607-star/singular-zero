@@ -10,6 +10,7 @@ import ctypes
 import hashlib
 import hmac
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -86,89 +87,65 @@ def verify_oriel_binary(exe_path: Path | str, sums_path: Path | str) -> tuple[bo
 
 
 class StdioJsonRpcTransport:
-    """Line-delimited JSON-RPC 2.0 MCP stdio client for oriel.exe (zero shell)."""
+    """Pinned real stdio interface. The structured dictionary adapter below is for fixtures."""
 
-    def __init__(
-        self,
-        exe_path: Path | str,
-        *,
-        extra_args: list[str] | None = None,
-        env: Mapping[str, str] | None = None,
-        auto_set_focus: str = "off",
-        cwd: Path | str | None = None,
-    ) -> None:
-        self._exe = Path(exe_path)
-        self._args = list(extra_args or ())
-        self._env = dict(env) if env is not None else None
-        self._auto_set_focus = auto_set_focus
-        self._cwd = str(cwd) if cwd is not None else None
-        self._proc: subprocess.Popen[str] | None = None
-        self._lock = threading.Lock()
-        self._seq = 0
+    def __init__(self, exe_path):
+        from .wire import PIN
+        path = Path(exe_path).resolve(strict=True)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != PIN:
+            raise ValueError("unverified_oriel")
+        allowed = {"SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "APPDATA",
+                   "PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMDATA", "PATH", "SYSTEMDRIVE"}
+        env = {k:v for k,v in os.environ.items() if k.upper() in allowed}
+        env["ORIEL_AUTO_SET_FOCUS"] = "off"
+        self.proc = subprocess.Popen([str(path), "mcp"], cwd=path.parent, env=env,
+                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, creationflags=_CREATE_NO_WINDOW)
+        self.seq = 0
+        try:
+            version = "2025-06-18"
+            info = self._request("initialize", {"protocolVersion":version, "capabilities":{},
+                                 "clientInfo":{"name":"Zero","version":"2"}})
+            if info.get("protocolVersion") != version:
+                raise RuntimeError("protocol_version")
+            self._request("notifications/initialized", {}, notify=True)
+        except Exception:
+            self.close()
+            raise
 
-    def _ensure_started(self) -> subprocess.Popen[str]:
-        if self._proc is not None and self._proc.poll() is None:
-            return self._proc
-        cmd = [str(self._exe), *self._args]
-        kwargs: dict[str, Any] = {
-            "stdin": subprocess.PIPE,
-            "stdout": subprocess.PIPE,
-            "stderr": subprocess.PIPE,
-            "text": True,
-            "encoding": "utf-8",
-            "shell": False,
-            "bufsize": 1,
-            "cwd": self._cwd,
-        }
-        if self._env is not None:
-            env = dict(self._env)
-            env.setdefault("ORIEL_AUTO_SET_FOCUS", self._auto_set_focus)
-            kwargs["env"] = env
-        if sys.platform == "win32":
-            kwargs["creationflags"] = _CREATE_NO_WINDOW
-        self._proc = subprocess.Popen(cmd, **kwargs)
-        return self._proc
-
-    def call_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-        with self._lock:
-            proc = self._ensure_started()
-            assert proc.stdin is not None and proc.stdout is not None
-            self._seq += 1
-            req_id = self._seq
-            payload = {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "method": "tools/call",
-                "params": {"name": name, "arguments": arguments},
-            }
-            proc.stdin.write(json.dumps(payload, separators=(",", ":")) + "\n")
-            proc.stdin.flush()
-            line = proc.stdout.readline()
-            if not line:
-                raise RuntimeError(f"oriel_eof:{name}")
-            resp = json.loads(line)
-            if "error" in resp and resp["error"] is not None:
-                raise RuntimeError(f"oriel_rpc_error:{resp['error']}")
-            result = resp.get("result", resp)
-            if isinstance(result, dict):
-                return result
-            return {"ok": True, "result": result}
-
-    def close(self) -> None:
-        with self._lock:
-            if self._proc is None:
+    def _request(self, method, params, notify=False):
+        self.seq += 1
+        payload = {"jsonrpc":"2.0", "method":method, "params":params}
+        if not notify:
+            payload["id"] = self.seq
+        timer = threading.Timer(7, self.close)
+        timer.daemon = True
+        timer.start()
+        try:
+            self.proc.stdin.write((json.dumps(payload) + "\n").encode())
+            self.proc.stdin.flush()
+            if notify:
                 return
-            try:
-                if self._proc.stdin is not None:
-                    self._proc.stdin.close()
-                if self._proc.poll() is None:
-                    self._proc.terminate()
-                    self._proc.wait(timeout=2.0)
-            except (OSError, subprocess.TimeoutExpired):
-                if self._proc.poll() is None:
-                    self._proc.kill()
-            finally:
-                self._proc = None
+            reply = json.loads(self.proc.stdout.readline(1_000_000))
+            if reply.get("id") != self.seq or "error" in reply:
+                raise RuntimeError("invalid_oriel_reply")
+            return reply["result"]
+        finally:
+            timer.cancel()
+
+    def capabilities(self):
+        return {t["name"] for t in self._request("tools/list", {})["tools"]}
+
+    def call_tool(self, name, arguments):
+        from .wire import TOOLS, decode
+        if name not in TOOLS:
+            raise ValueError("unsupported_tool")
+        return decode(name, self._request("tools/call", {"name":name,"arguments":arguments}))
+
+    def close(self):
+        if self.proc.poll() is None:
+            self.proc.terminate()
+            self.proc.wait(timeout=2)
 
 
 def _extract_rect(node: Mapping[str, Any]) -> tuple[int, int, int, int] | None:

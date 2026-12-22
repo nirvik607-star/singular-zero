@@ -50,6 +50,9 @@ def _check_oriel(
     candidates: list[Path] = []
     if oriel_path is not None:
         candidates.append(Path(oriel_path))
+    if env.get("ZERO_ORIEL"):
+        candidates.append(Path(env["ZERO_ORIEL"]))
+    candidates.append(root / ".runtime" / "oriel.exe")
     if env.get("ORIEL_PATH"):
         candidates.append(Path(env["ORIEL_PATH"]))
     candidates.extend([
@@ -75,10 +78,9 @@ def _check_oriel(
     return {
         "status": "ok" if ok else "fail",
         "present": True,
-        "path": str(found),
-        "sums_path": str(sums),
+        "binary": "oriel.exe",
         "verified": ok,
-        "reason": reason,
+        "reason": reason.split(":")[0],
         **base,
     }
 

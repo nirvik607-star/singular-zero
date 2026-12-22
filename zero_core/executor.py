@@ -200,7 +200,7 @@ class SingleExecutor:
 
     def run_goal(
         self, goal: str, *, intent_params: dict[str, str] | None = None,
-        intent_key: str = "", complexity_hint: str = "normal", max_replans: int = 1,
+        reviewed=None, intent_key: str = "", complexity_hint: str = "normal", max_replans: int = 1,
     ) -> ExecutionReport:
         del max_replans
         t0, cost_start = time.perf_counter(), (self.ledger.spent_usd if self.ledger else 0.0)
@@ -225,7 +225,12 @@ class SingleExecutor:
         t1 = time.perf_counter()
 
         skill_used, rung, steps = False, "R0", []
-        if self.skill_cache is not None and (hit := self.skill_cache.match(intent_key or goal, intent_params or {}, plan_scene)) is not None:
+        if reviewed is not None:
+            fingerprint, proposal = reviewed
+            if fingerprint != plan_scene.content_hash or len(proposal.steps) != 1:
+                return self._finish("stale", "R0", 0, 0, t0, t1, t1, "STALE_REF", cost_start)
+            rung, steps = proposal.rung, list(proposal.steps)
+        elif self.skill_cache is not None and (hit := self.skill_cache.match(intent_key or goal, intent_params or {}, plan_scene)) is not None:
             steps, skill_used = hit[1], True
         if not steps:
             if self.router is None:

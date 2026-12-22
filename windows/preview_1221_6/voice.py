@@ -1,6 +1,7 @@
 """Standalone sherpa worker. No capture imports or device access in replay."""
 from pathlib import Path
 import json
+import os
 import time
 import sys
 import wave
@@ -18,8 +19,8 @@ import numpy as np
 import sherpa_onnx as so
 
 ROOT = Path(__file__).resolve().parents[2]/".local"
-INT = ROOT/"int8"
-SILERO = ROOT/"silero_vad_v6.2.3.onnx"
+INT = Path(os.environ.get("ZERO_ASR_DIR", ROOT/"int8"))
+SILERO = Path(os.environ.get("ZERO_VAD_FILE", ROOT/"silero_vad_v6.2.3.onnx"))
 
 
 def recognizer():
