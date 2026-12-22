@@ -9,6 +9,7 @@ import sys
 import time
 
 from zero_core.proposals import ADAPTERS
+from zero_core.spend import MODEL_PRICING, BudgetExceeded, SpendLedger, estimate_cost
 from .compare import run
 from .loop_trial import run_trial
 from .providers import ProviderError, request
@@ -18,11 +19,15 @@ LIMIT = 18
 
 
 class Meter:
-    def __init__(self, provider, model, key, spacing):
+    def __init__(self, provider, model, key, spacing, *, thinking_level="LOW",
+                 cache_write_opt_out=False, ledger=None):
         self.provider = provider
         self.model = model
         self.key = key
         self.spacing = spacing
+        self.thinking_level = thinking_level
+        self.cache_write_opt_out = cache_write_opt_out
+        self.ledger = ledger
         self.last = None
         self.calls = 0
         self.error = None
@@ -37,10 +42,20 @@ class Meter:
             time.sleep(max(0, self.last + self.spacing - time.perf_counter()))
         self.calls += 1
         self.last = time.perf_counter()
+        kwargs = {"key": self.key}
+        if self.thinking_level != "LOW":
+            kwargs["thinking_level"] = self.thinking_level
+        if self.cache_write_opt_out:
+            kwargs["cache_write_opt_out"] = True
+        if self.ledger is not None:
+            kwargs["ledger"] = self.ledger
         try:
-            answer, usage = request(self.provider, self.model, system, prompt, key=self.key)
+            answer, usage = request(self.provider, self.model, system, prompt, **kwargs)
             if not {"input_tokens", "output_tokens"} <= usage.keys():
                 raise ProviderError("missing_usage")
+        except BudgetExceeded as exc:
+            self.error = "budget_exceeded"
+            raise ProviderError(self.error) from exc
         except ProviderError as exc:
             self.error = str(exc)
             raise
@@ -54,10 +69,13 @@ class Meter:
         return answer, usage
 
 
-def pair(provider, model, *, key=None, spacing=13, emit=print):
+def pair(provider, model, *, key=None, spacing=13, emit=print,
+         thinking_level="LOW", budget_usd=None, cache_write_opt_out=False):
     if provider not in ("gemini", "openai"):
         raise ValueError("unsupported provider")
-    meter = Meter(provider, model, key, spacing)
+    ledger = SpendLedger(cap_usd=budget_usd) if budget_usd is not None else None
+    meter = Meter(provider, model, key, spacing, thinking_level=thinking_level,
+                  cache_write_opt_out=cache_write_opt_out, ledger=ledger)
     results = []
     for index, name in enumerate((*NAMES, "two_turns")):
         # Alternate which adapter goes first. Do not re-run a failed request.
@@ -83,8 +101,22 @@ def pair(provider, model, *, key=None, spacing=13, emit=print):
             emit(dict(adapter=adapter, one_step=len(subset),
                       failures=sum(r["result"] != "match" for r in subset),
                       p50_ms=statistics.median(times), p95_ms=times[math.ceil(.95 * len(times))-1]))
+    cached_tokens = meter.usage.get("cached_tokens", 0)
+    if ledger is not None:
+        estimated_cost_usd = round(ledger.spent_usd, 6)
+    elif model in MODEL_PRICING:
+        estimated_cost_usd = round(estimate_cost(
+            model,
+            input_tokens=meter.usage.get("input_tokens", 0),
+            output_tokens=meter.usage.get("output_tokens", 0),
+            cached_tokens=cached_tokens,
+            cache_write_opt_out=cache_write_opt_out,
+        ), 6)
+    else:
+        estimated_cost_usd = None
     emit(dict(utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
               provider=provider, model=model, calls=meter.calls, usage=meter.usage,
+              cached_tokens=cached_tokens, estimated_cost_usd=estimated_cost_usd,
               error=meter.error, complete=len(results) == 16 and not meter.error))
     return 2 if meter.error else int(any(r["result"] not in ("match", "observed") for r in results))
 
@@ -93,6 +125,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--provider", choices=("gemini", "openai"), required=True)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--thinking", choices=("MINIMAL", "LOW", "MEDIUM", "HIGH"), default="LOW")
+    parser.add_argument("--budget-usd", type=float, default=None)
     parser.add_argument("--allow-paid", action="store_true")
     parser.add_argument("--ask-key", action="store_true")
     args = parser.parse_args()
@@ -101,9 +135,11 @@ def main():
     if args.ask_key and not sys.stdin.isatty():
         parser.error("key prompt requires an interactive terminal")
     key = getpass("Temporary provider key: ") if args.ask_key else None
-    return pair(args.provider, args.model, key=key,
+    return pair(args.provider, args.model, key=key, thinking_level=args.thinking,
+                budget_usd=args.budget_usd,
                 emit=lambda row: print(json.dumps(row), flush=True))
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

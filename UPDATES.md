@@ -4,6 +4,7 @@ Read the newest entries first. Each row covers one focused change. Earlier rows 
 
 | UTC | Area | Change | Evidence | Next |
 | --- | --- | --- | --- | --- |
+| 2026-12-22T01:05:56Z | Core | Built delta-prompt compiler, R0-R4 router, SpendLedger, ProvDOM, Undo, skills, Win/Mac adapters and 12-task suite | 77 tests and 12/12 suite passed, 0 unapproved mutations [REPLAY] | Activate CI, repo guards and handoff |
 | 2026-12-22T01:05:53Z | Docs | Added Apache-2.0 LICENSE, 2026-12-22 research, living plan and ADRs 000-007 | 86 internal links and live upstream licenses verified [VERIFIED_LIVE] | Land novel Gemini core and platform adapters |
 | 2026-12-22T01:05:50Z | Windows | Quarantined 1221.6 preview, decoupled Comet/personal paths and pinned voice manifest | 27 pure-Python legacy tests passed [REPLAY]; GPL-3.0 espeak-ng excluded | Add 2026-12-22 research, plan, ADRs and license |
 | 2026-12-21T22:30:18Z | Inference | Added capped Gemini and OpenAI comparisons and tests for the local-model strategy | 18 offline checks passed. No hosted result claimed | Run the paired model trial and classify misses |

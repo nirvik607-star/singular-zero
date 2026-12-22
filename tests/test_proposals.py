@@ -72,7 +72,7 @@ class Comparison(unittest.TestCase):
                 response = conn.getresponse.return_value
                 response.status = 200
                 response.read.return_value = json.dumps(responses[name]).encode()
-                model = "gemini-3.8-flash" if name == "gemini" else "demo"
+                model = "gemini-helium" if name == "gemini" else "demo"
                 self.assertEqual(request(name, model, "system", "task")[0], payload)
                 constructor.assert_called_once_with(host, timeout=30)
                 self.assertEqual(conn.request.call_args.args[:2], ("POST", path.format(model=model)))
@@ -80,3 +80,4 @@ class Comparison(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     request(name, model, "system", "task")
                 self.assertEqual(conn.request.call_count, 2)
+

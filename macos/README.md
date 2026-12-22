@@ -25,3 +25,21 @@ swift macos/Observe.swift --running-apps | python3 -B -m evaluation.check_invent
 5. Reuse the shared model comparison. Keep private app data out of it. No additional planner, credential flow, global shortcut or desktop executor.
 
 Read [the engine decision](../evaluation/candidates.md) before importing a full upstream. The goal is a complete native copilot on each platform.
+
+## Stage 0 Python adapter (`macos/adapter/`)
+
+[`macos/adapter/agent_desktop_adapter.py`](adapter/agent_desktop_adapter.py) implements the shared `zero_core.platform_adapter.PlatformAdapter` contract around pinned [`vercel-labs/agent-desktop`](https://github.com/vercel-labs/agent-desktop) commit `821a25e67d49bfb8824e643903a27dde4c418dae` (Apache-2.0) and its echo-paced typing readback contract (`76cee7d`). It leaves `macos/Observe.swift` unchanged and keeps all native refs local.
+
+- **Injectable offline transport**: defaults to fail-closed so unit tests run identically on Linux, macOS, and Windows with no desktop permissions or network.
+- **Observation translation**: emits `zero.ad.raw.v1` (`screen_points`, `display`, `focus`, `window_id`, `inventory_complete`) for `zero_core.scenes.normalize_scene`, stripping secure text field values.
+- **Safety boundaries**: enforces `is_interrupted()` (`Esc×2` within 1.0 s + stop/takeover, 0 cloud calls), fail-closed `is_sensitive_window()` (Private Browsing, Incognito, Keychain Access, 1Password, Bitwarden, System Settings password sheets), `zero_core.provdom.evaluate_action(...)`, and `details.typing` readback verification (`expected_text == readback_text`, `sent_count == 0`).
+- **Local undo**: `restore_undo()` restores `draft_text`, `window_geometry`, and `tab_focus` locally.
+
+Run the shared core entry point and offline macOS adapter tests from the repository root:
+
+```sh
+python3 -B -m unittest -v tests/test_mac_adapter.py
+python3 -B -m zero_core.app --dry-run
+python3 -B -m zero_core.app --replay
+```
+
