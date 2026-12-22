@@ -130,6 +130,14 @@ def normalize_scene(raw: dict[str, Any]) -> Scene:
         raise SceneUnavailable(str(raw["status"]), _clean(raw.get("message", "")))
     if raw.get("schema") not in RAW_SCHEMAS:
         raise SceneError(f"unsupported schema: {raw.get('schema')!r}")
+    if raw["schema"] == "zero.ax.raw.v1" and "windows" in raw:
+        from macos.scenes import normalize_scene as normalize_ax, SceneError as AXError
+        try:
+            ax = normalize_ax(raw)
+        except AXError as exc:
+            raise SceneError("invalid native AX observation") from exc
+        raw = {**ax.to_dict(), "schema": raw["schema"], "inventory_complete": not ax.truncated,
+               "window_id": str(ax.focus["window"] or "")}
     table, seq, space = raw.get("table"), raw.get("frame_seq"), raw.get("coordinate_space", "screen_points")
     if not (isinstance(table, str) and 0 < len(table) <= 64 and table.isprintable()):
         raise SceneError("invalid table id")

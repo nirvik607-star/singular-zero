@@ -10,7 +10,7 @@ Read [UPDATES.md](UPDATES.md) first, then [the 2026-12-22 research archive](docs
   - `zero_core/` (`~2,150/2,500 LOC`, stdlib only): monotonic `Revisions` (`STALE_REF_CROSS_WINDOW`), normalized `Scene`, `SceneDelta` + clean-room `MotionTracker`, `DeltaPromptCompiler` (byte-identical static prefix + structural deltas + `Veilrig` ROI pruning), `ProvDOM` injection firewall, `SpendLedger` (Jan 1/12 cliffs, 20% buffer, `max_retries=0`), `DripFeedRouter` (R0–R4 Gemini/OpenAI/Anthropic/local), `SingleExecutor` (1–6 step precondition-bound micro-plans), `UndoLedger`, `SkillCache` (zero shipped recipes), content-free `TelemetryLog`, and `zero_core.app` CLI.
   - Platform adapters: `windows/adapter/oriel_adapter.py` (`oriel v0.1.3` SHA-256 verified, `launch` hardened, `Esc×2`, Win32 click-through overlay, clean `doctor_v2`) and `macos/adapter/agent_desktop_adapter.py` (`agent-desktop 821a25e`, echo-paced readback).
   - Offline checks green: `tests/` `77/77`, `evaluation.loop_trial` `0/14` + `0/15`, `evaluation.suite_v1` `12/12` (`0` unapproved mutations, `0` idle packets, Task 10 Undo / Task 11 Skill / Task 12 ProvDOM 0% injection compliance).
-- **PR #1 (`dilangandhi/codex/mac-observation`):** Triaged with maintainer comment requesting rebase & split (1A Mac Swift fixtures unified onto `Revisions`, 1B/1C/1D cleanup).
+- PR #1 integrated. Native AX observations enter the shared scene, revision and delta contracts. The Swift preview tracks display origin and index. Mac input is still unverified.
 
 ## Immediate owner-run next steps (Pre-Flight → Stage 0 Live Proof)
 

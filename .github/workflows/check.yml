@@ -97,7 +97,9 @@ jobs:
         run: |
           set -o pipefail
           if [ -f macos/AXScene.swift ]; then
-            swift macos/AXScene.swift --fixture | python -B -m zero_core.scenes
+            swiftc -typecheck macos/FixtureApp.swift
+            swiftc -typecheck macos/GuidancePreview.swift
+            python -B -m macos.observe
           else
             echo "macos/AXScene.swift not present yet; skipping."
           fi
