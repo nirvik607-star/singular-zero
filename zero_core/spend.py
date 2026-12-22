@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
+import math
 import threading
 import time
 from typing import Any, Callable
@@ -66,7 +67,7 @@ class SpendLedger:
         max_retries: int = 0, allow_retries: bool = False,
         now_utc: Callable[[], datetime] | None = None,
     ) -> None:
-        if cap_usd < 0 or not (0.0 <= safety_buffer < 1.0):
+        if not math.isfinite(cap_usd) or cap_usd < 0 or not (0.0 <= safety_buffer < 1.0):
             raise ValueError("invalid budget parameters")
         if max_retries != 0 and not allow_retries:
             raise ValueError("max_retries must be 0")

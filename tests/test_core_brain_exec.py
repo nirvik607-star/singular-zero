@@ -266,7 +266,7 @@ class TestExecutor(unittest.TestCase):
         self.assertEqual(rep_refused.confirmation.default_focus, "cancel")
 
         rep_ok = SingleExecutor(ad, r_send, confirmation_cb=lambda req: req.single_use_token).run_goal("Send draft")
-        self.assertEqual(rep_ok.outcome, "observed")
+        self.assertEqual(rep_ok.outcome, "unverified")  # no evidence for this mock dispatch
         self.assertEqual(rep_ok.steps_executed, 1)
 
     def test_instant_undo_under_100ms(self) -> None:

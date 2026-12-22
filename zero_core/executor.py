@@ -90,13 +90,20 @@ def _check_pre(step: ActionStep, live: Scene, plan_scene: Scene) -> tuple[bool, 
 
 def _check_post(step: ActionStep, after: Scene) -> bool:
     post = step.expected_postcondition
-    if not post:
-        return True
+    keys = {"window_id", "focus_element", "overlay_absent", "value", "enabled", "checked", "selected", "role", "label"}
+    if not set(post) & keys or set(post) - keys - {"target"}:
+        return False
+    if "overlay_absent" in post and post["overlay_absent"] is not True:
+        return False
+    if "focus_element" in post and (type(post["focus_element"]) is not int or post["focus_element"] <= 0):
+        return False
     if ("window_id" in post and after.window_id != str(post["window_id"])) or (
             "focus_element" in post and after.focus.get("element") != post["focus_element"]) or (
             post.get("overlay_absent") and _overlay_sig(after)):
         return False
-    target = int(post.get("target", step.target) or 0)
+    target = post.get("target", step.target)
+    if type(target) is not int or (target <= 0 and set(post) & {"value", "enabled", "checked", "selected", "role", "label"}):
+        return False
     if target > 0 and any(k in post for k in ("value", "enabled", "checked", "selected", "role", "label")):
         el = after.get(target)
         if el is None:
@@ -109,7 +116,7 @@ def _check_post(step: ActionStep, after: Scene) -> bool:
             ("role", lambda: norm_role(el.get("role", "")) == norm_role(str(post["role"]))),
             ("label", lambda: _norm_phrase(str(el.get("label") or el.get("title") or "")) == _norm_phrase(str(post["label"]))),
         )
-        return all(fn() for k, fn in checks if k in post)
+        return all(k in el and fn() for k, fn in checks if k in post)
     return True
 
 
@@ -242,7 +249,7 @@ class SingleExecutor:
             if interrupted:
                 return self._finish("stopped", rung, len(steps), executed, t0, t1, t2, _stop_code(reason), cost_start, skill_used=skill_used, undo_token_id=last_undo)
             live = self._observe()
-            if live.frame_seq != expected_seq:
+            if live.frame_seq != expected_seq or live.content_hash != plan_scene.content_hash:
                 self._revisions.publish(live)
                 return self._finish("stale", rung, len(steps), executed, t0, t1, t2, "STALE_REF", cost_start, skill_used=skill_used, undo_token_id=last_undo)
             try:
@@ -260,9 +267,7 @@ class SingleExecutor:
                 return self._finish(gate, rung, len(steps), executed, t0, t1, t2, "PROVDOM_BLOCKED" if gate == "blocked" else "NONE", cost_start, skill_used=skill_used, undo_token_id=last_undo, confirmation=req)
             self._revisions.consume_step(ticket, target_window_id=step.target_window_id or None)
             if step.action == "wait":
-                executed += 1
-                ticket, _ = self._revisions.begin()
-                continue
+                return self._finish("unverified", rung, len(steps), executed, t0, t1, t2, "VERIFY_FAIL", cost_start)
             res = self.adapter.act(step)
             t2 = time.perf_counter() if executed == 0 else t2
             if not res.ok:
@@ -275,14 +280,25 @@ class SingleExecutor:
             after = self._observe()
             self._revisions.publish(after)
             self._last_scene = after
-            if not _check_post(step, after):
-                return self._finish("unverified", rung, len(steps), executed, t0, t1, t2, "VERIFY_FAIL", cost_start, skill_used=skill_used, undo_token_id=last_undo)
             if executed < len(steps):
                 post = step.expected_postcondition
                 ovl_changed = _overlay_sig(after) != _overlay_sig(plan_scene) and not post.get("overlay_absent")
                 win_changed = after.window_id != plan_scene.window_id and "window_id" not in post
                 if ovl_changed or win_changed:
                     return self._finish("stale", rung, len(steps), executed, t0, t1, t2, "STALE_REF", cost_start, skill_used=skill_used, undo_token_id=last_undo)
+            # No successful dispatch, incidental refresh or already-true predicate counts as evidence.
+            proven = _check_post(step, after) and not _check_post(step, live)
+            if step.action == "type":
+                old, new = live.get(step.target) or {}, after.get(step.target) or {}
+                wanted = step.args.get("text")
+                proven = (bool(wanted) and old.get("value") != wanted and new.get("value") == wanted
+                          and old.get("ref") == new.get("ref") and old.get("role") == new.get("role")
+                          and (not step.expected_postcondition or _check_post(step, after)))
+            verify = getattr(self.adapter, "verify_effect", None)
+            if callable(verify):
+                proven = verify(step, live, after)
+            if not proven:
+                return self._finish("unverified", rung, len(steps), executed, t0, t1, t2, "VERIFY_FAIL", cost_start, skill_used=skill_used, undo_token_id=last_undo)
             plan_scene, expected_seq = after, after.frame_seq
             ticket, _ = self._revisions.begin()
         return self._finish("observed", rung, len(steps), executed, t0, t1, t2, "NONE", cost_start, skill_used=skill_used, undo_token_id=last_undo)

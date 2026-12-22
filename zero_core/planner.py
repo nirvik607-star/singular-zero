@@ -109,6 +109,8 @@ def parse_micro_plan(raw: str, *, default_provenance: str = USER_FINAL) -> list[
         if (type(target) is not int or target < 0 or type(args) is not dict or type(pre) is not dict
                 or type(post) is not dict or not all(isinstance(v, str) for v in (win_id, label, prov))):
             raise PlannerError("invalid_step_types")
+        if {"user_goal", "confirmed_token", "approval", "confirmed"} & set(args):
+            raise PlannerError("reserved_argument")
         steps.append(ActionStep(
             action=act, target=target, args=dict(args), preconditions=dict(pre),
             expected_postcondition=dict(post), risk_tier=risk_tier_for(act),
@@ -204,11 +206,13 @@ def call_provider(
     path, headers, body = _build_request(provider, model, system, prompt, key, thinking_level, cache_write_opt_out, roi_image_b64, out_limit)
     rid = None
     if ledger is not None:
-        est_in = max(1, (len(system) + len(prompt)) // 4 + (258 if roi_image_b64 else 32))
+        # Reserve conservatively, including envelope and non-ASCII bytes.
+        est_in = len(system.encode()) + len(prompt.encode()) + 128 + (len(roi_image_b64) if roi_image_b64 else 0)
         rid = ledger.reserve("local" if provider == "local" else model, est_in, out_limit, cache_write_opt_out=cache_write_opt_out)
     conn = http.client.HTTPConnection("127.0.0.1", int(local_port or 8080), timeout=30) if provider == "local" else http.client.HTTPSConnection(host, timeout=30)
-    committed = False
+    committed = sent = False
     try:
+        sent = True
         conn.request("POST", path, json.dumps(body).encode("utf-8"), headers)
         resp = conn.getresponse()
         if resp.status != 200:
@@ -234,7 +238,7 @@ def call_provider(
         raise PlannerError("invalid_provider_response") from exc
     finally:
         if ledger is not None and rid is not None and not committed:
-            ledger.release(rid, billed_on_timeout=False)
+            ledger.release(rid, billed_on_timeout=sent)
         conn.close()
 
 
@@ -247,11 +251,13 @@ class DripFeedRouter:
         r2_model: str = "gemini-3.5-flash-lite", r3_model: str = "gemini-helium",
         r4_model: str = "gemini-4-neon", ledger: SpendLedger | None = None,
         transport_fn: Callable[..., tuple[str, dict[str, Any]]] | None = None,
+        allow_promotion: bool = True,
     ) -> None:
         self.provider, self.api_key = provider, api_key
         self.r1_local_port, self.r1_model = r1_local_port, r1_model
         self.r2_model, self.r3_model, self.r4_model = r2_model, r3_model, r4_model
         self.ledger, self.transport_fn = ledger, transport_fn
+        self.allow_promotion = allow_promotion
 
     def select_rung(
         self, packet: PromptPacket, *, prior_failures: int = 0,
@@ -288,12 +294,12 @@ class DripFeedRouter:
             raw, usage = self._invoke(rung, model, thinking, opt_out, packet.static_prefix, user_prompt, eff_roi)
             meta = _decode_plan_obj(raw)
             steps = parse_micro_plan(raw)
-            if len(steps) == 1 and steps[0].action in ("ask", "skip") and rung in _NEXT_RUNG and privacy_mode != "local_only":
+            if len(steps) == 1 and steps[0].action in ("ask", "skip") and self.allow_promotion and rung in _NEXT_RUNG and privacy_mode != "local_only":
                 raise PlannerError("abstain_promote")
         except BudgetExceeded:
             raise
         except (PlannerError, ValueError):
-            if rung not in _NEXT_RUNG or privacy_mode == "local_only":
+            if not self.allow_promotion or rung not in _NEXT_RUNG or privacy_mode == "local_only":
                 raise
             rung = _NEXT_RUNG[rung]
             model, thinking, opt_out = {"R2": (self.r2_model, "MINIMAL", False), "R3": (self.r3_model, "LOW", False)}[rung]

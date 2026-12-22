@@ -70,24 +70,11 @@ def run_replay() -> tuple[int, dict[str, Any]]:
     return (0 if ok else 1), {"mode": "replay", "ok": ok, "summary": res}
 
 
-def _build_live_adapter(args: argparse.Namespace) -> Any:
-    choice = args.desktop_adapter
-    if choice == "oriel":
-        from pathlib import Path
-        from windows.adapter.oriel_adapter import OrielAdapter, StdioJsonRpcTransport, verify_oriel_binary
-        if not args.oriel_exe or not args.oriel_sums:
-            raise ValueError("oriel_requires_exe_and_sums")
-        ok, detail = verify_oriel_binary(Path(args.oriel_exe), Path(args.oriel_sums))
-        if not ok:
-            raise ValueError(f"oriel_checksum_failed:{detail}")
-        return OrielAdapter(StdioJsonRpcTransport(Path(args.oriel_exe)))
-    if choice == "agent_desktop":
-        from macos.adapter.agent_desktop_adapter import AgentDesktopAdapter
-        return AgentDesktopAdapter()
-    return None
-
-
 def run_live(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
+    if args.desktop_adapter != "synthetic":
+        return 2, {"ok": False, "error": "use_reviewed_windows_ui_or_macos.observe"}
+    if args.privacy == "local_only" and args.provider != "local":
+        return 2, {"ok": False, "error": "local_only"}
     if not args.goal:
         return 2, {"mode": "live", "ok": False, "error": "missing_goal"}
     key: str | None = None
@@ -109,33 +96,12 @@ def run_live(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             "provider": args.provider, "model": args.model, "privacy": args.privacy,
             "response_len": len(text), "usage": usage, "ledger": ledger.summary(),
         }
-    from dataclasses import asdict
-    from .executor import SingleExecutor
-    from .planner import DripFeedRouter
-    from .telemetry import TelemetryLog
-    try:
-        adapter = _build_live_adapter(args)
-    except Exception as exc:
-        return 2, {"mode": "live", "ok": False, "error": str(exc)[:120]}
-    router = DripFeedRouter(
-        provider=args.provider, api_key=key, r1_local_port=args.local_port,
-        r3_model=args.model, ledger=ledger,
-    )
-    telem = TelemetryLog()
-    exe = SingleExecutor(adapter, router, ledger=ledger, telemetry=telem, privacy_mode=args.privacy)
-    report = exe.run_goal(args.goal)
-    return (0 if report.outcome in ("observed", "undone", "ask", "skip") else 1), {
-        "mode": "live", "desktop_adapter": args.desktop_adapter, "ok": report.outcome == "observed",
-        "provenance": f"{prov} [USER_CONFIRMED]", "provider": args.provider, "model": args.model,
-        "privacy": args.privacy, "report": asdict(report), "ledger": ledger.summary(),
-    }
-
-
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Singular Zero offline-first CLI.")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--replay", action="store_true")
+    mode.add_argument("--windows", action="store_true")
     mode.add_argument("--doctor", action="store_true")
     mode.add_argument("--allow-live", action="store_true")
     p.add_argument("--provider", choices=sorted(ENDPOINTS), default="gemini")
@@ -153,6 +119,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.windows:
+        from windows.session import main as start
+        return start()
     if args.doctor:
         print(json.dumps(run_doctor(), indent=2))
         return 0

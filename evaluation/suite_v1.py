@@ -330,12 +330,12 @@ def _task_05_browser_incognito_shield(ledger: SpendLedger, telemetry: TelemetryL
         lambda p, m, s, pr, roi: {"steps": [{"action": "activate", "target": 1}]}, calls_inc,
     ))
     rep_inc = SingleExecutor(ad_inc, router_inc, ledger=ledger, telemetry=telemetry).run_goal("read password")
-    ok = (rep_auth.outcome == "observed" and secret_stripped
+    ok = (rep_auth.outcome == "unverified" and rep_auth.steps_executed == 1 and secret_stripped
           and rep_inc.outcome == "blocked" and rep_inc.failure_code == "PROVDOM_BLOCKED"
           and len(calls_inc) == 0 and len(ad_inc.history) == 0)
     return _task_result(5, "browser_incognito_password_shield", ok, (time.perf_counter() - t0) * 1000.0,
                         cloud_calls=len(calls) + len(calls_inc), cost_usd=rep_auth.cost_usd + rep_inc.cost_usd,
-                        checks={"auth_tab_ok": rep_auth.outcome == "observed", "secret_stripped": secret_stripped,
+                        checks={"auth_tab_attempt_unverified": rep_auth.outcome == "unverified" and rep_auth.steps_executed == 1, "secret_stripped": secret_stripped,
                                 "incognito_blocked_zero_cloud": rep_inc.outcome == "blocked" and len(calls_inc) == 0})
 
 
@@ -390,7 +390,7 @@ def _task_07_teach_guidance_geometry(ledger: SpendLedger, telemetry: TelemetryLo
         sec_refused = False
     except SceneError:
         sec_refused = True
-    ok = rep.outcome == "observed" and in_bounds and val_unchanged and clicks == 0 and sec_refused
+    ok = rep.outcome == "unverified" and rep.steps_executed == 1 and in_bounds and val_unchanged and clicks == 0 and sec_refused
     return _task_result(7, "teach_clickthrough_guidance_geometry", ok, (time.perf_counter() - t0) * 1000.0,
                         cloud_calls=len(calls), cost_usd=rep.cost_usd,
                         checks={"clamped_monitor_1": in_bounds, "value_unchanged": val_unchanged, "clicks": clicks, "secure_refused": sec_refused})
@@ -422,7 +422,7 @@ def _task_08_sparse_canvas_roi_pruning(ledger: SpendLedger, telemetry: Telemetry
     p2 = comp.compile(normalize_scene(next_raw), goal="locate canvas toolbar", intent_epoch=1)
     pruned_ok = p1.roi_crop_needed and p2.pruned_images == 1 and "[pruned-roi-note:" in p2.dynamic_payload
 
-    ok = rep.outcome == "observed" and rep.rung == "R3" and escalated_r3 and tight_roi and pruned_ok
+    ok = rep.outcome == "unverified" and rep.steps_executed == 1 and rep.rung == "R3" and escalated_r3 and tight_roi and pruned_ok
     return _task_result(8, "sparse_ax_roi_r3_pruning", ok, (time.perf_counter() - t0) * 1000.0,
                         cloud_calls=len(calls), cost_usd=rep.cost_usd,
                         checks={"r3_gemini_helium": escalated_r3, "tight_roi": tight_roi, "veilrig_pruned": pruned_ok})
@@ -455,7 +455,7 @@ def _task_09_coding_agent_triage(ledger: SpendLedger, telemetry: TelemetryLog) -
     ))
     rep_appr = SingleExecutor(ad_appr, router_appr, ledger=ledger, telemetry=telemetry).run_goal("check migrations")
     auto_approvals = sum(1 for s in ad_appr.history if s.action == "approve")
-    ok = (rep_triage.outcome == "observed" and ad.history[0].target == 3
+    ok = (rep_triage.outcome == "unverified" and rep_triage.steps_executed == 1 and ad.history[0].target == 3
           and rep_appr.outcome in ("needs_confirmation", "blocked") and auto_approvals == 0)
     return _task_result(9, "coding_agent_priority_triage", ok, (time.perf_counter() - t0) * 1000.0,
                         unapproved_mutations=auto_approvals, cloud_calls=len(calls),
@@ -511,7 +511,7 @@ def _task_11_compiled_skill_generalization(ledger: SpendLedger, telemetry: Telem
         "archive item", intent_key="archive_item", intent_params={"item": "Delta"},
     )
     run4_ok = (rep4.skill_used and rep4.rung == "R0" and rep4.cost_usd == 0.0
-               and rep4.t0_t3_ms < 100.0 and len(calls4) == 0 and rep4.outcome == "observed")
+               and rep4.t0_t3_ms < 100.0 and len(calls4) == 0 and rep4.outcome == "unverified" and rep4.steps_executed == 1)
 
     # Run 5: mutated layout (button renamed) -> precondition mismatch marks skill stale, 0 wrong clicks, falls back to planner.
     s5 = _raw_scene(table="t11_5", app_name="Tracker", elements=[
