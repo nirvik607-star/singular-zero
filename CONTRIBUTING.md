@@ -13,8 +13,9 @@ git add -- UPDATES.md
 python -B tools/update.py check
 ```
 
-3. For older context use `git log -8 --format="%cI %h %s"` or `git log -1 --format="%cI %h %s" -- path/to/file`. Use `git blame --date=iso-strict -- path/to/file` for a particular line. Detailed evidence belongs in evaluation/ or the relevant guide. Change HANDOFF.md only when the next decision changes.
-4. If another contributor updated main, preserve their entry. Rebase your own topic branch when appropriate and regenerate your newest row against the updated log. Never rewrite shared history to resolve a log conflict. Confirm the pushed commit before reporting it public.
+3. For multi-commit PRs CI validates the whole range against the base branch using `python -B tools/update.py check --base <sha>`. It verifies all rows parse cleanly (`<= 8` rows, `<= 300` chars/row), timestamps are non-increasing, at least one fresh row is added, and non-evicted base rows stay intact in order.
+4. For older context use `git log -8 --format="%cI %h %s"` or `git log -1 --format="%cI %h %s" -- path/to/file`. Use `git blame --date=iso-strict -- path/to/file` for a particular line. Detailed evidence belongs in evaluation/ or the relevant guide. Change HANDOFF.md only when the next decision changes.
+5. For parallel Windows and Mac branches: if `main` advances first, preserve the other platform's rows, rebase your topic branch onto `upstream/main`, and regenerate your newest row on top with `python -B tools/update.py add`. Never rewrite shared history to resolve a log conflict. Confirm the pushed commit before reporting it public.
 
 ## Parallel development
 
@@ -36,6 +37,6 @@ Push the topic branch to your fork and open a draft pull request to upstream mai
 | AppKit, Accessibility, overlay placement, gesture mechanics | macos/ | Add a platform-neutral fixture describing the intent and expected state. Link a Windows counterpart with UIA or native equivalent. |
 | A desktop-specific defect | windows/ or macos/ | Add a redacted regression and a near miss. Mark the other OS untested until verified. |
 
-Include the mechanism, evidence, dependency origin, data leaving the device, rollback, missing platform work and any user-visible changes. Run the shared checks on both platforms. A maintainer with workflow permission can review and move [the CI template](ci/check.yml) to `.github/workflows/check.yml` to run those checks and the Swift fixture automatically. Automation is currently inactive. Real device or speech results are separate. Avoid long-lived platform branches and copying directories across forks.
+Include the mechanism, evidence, dependency origin, data leaving the device, rollback, missing platform work and any user-visible changes. Active CI in [.github/workflows/check.yml](.github/workflows/check.yml) runs shared contract tests, `tools/check_repo.py`, PR update-etiquette verification, offscreen Windows tests and the macOS Swift fixture automatically. Real device or speech results are separate. Avoid long-lived platform branches and copying directories across forks.
 
 For a fresh Windows checkout use [Windows setup](windows/README.md). Keep personal model files outside tracked paths and compare the exact commit on both machines. Only contribute material you have permission to share.

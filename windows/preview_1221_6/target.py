@@ -12,7 +12,7 @@ if sys.flags.no_site and __name__=="__main__":
     import site
     sys.modules["target"]=sys.modules[__name__]
     here = Path(__file__).resolve().parent
-    env=Path(os.environ.get("ZERO_VENV",here.parent/".venv"))
+    env=Path(os.environ.get("ZERO_VENV",here.parents[1]/".venv"))
     if not env.is_absolute():
         raise RuntimeError("ZERO_VENV must be an absolute path")
     site.addsitedir(str(env/"Lib/site-packages"))
@@ -546,7 +546,8 @@ if __name__=="__main__":
         sys.exit(0)
     if sys.argv[1:]==["--self-test"]:
         import win32gui,win32security,psutil
-        from comtypes.gen import UIAutomationClient as ui
+        from comtypes.client import GetModule
+        ui = GetModule("UIAutomationCore.dll")
         from windows import Signals
         assert ui.UIA_TextPatternId==10014 and ui.UIA_ValuePatternId==10002
         print("ready",flush=True)

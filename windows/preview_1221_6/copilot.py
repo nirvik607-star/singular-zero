@@ -216,7 +216,7 @@ class Compose:
         args[args.index("-c")+1]="1536"
         context=""
         if re.search(r"\b(?:singular|zero)\b",goal,re.I):
-            context=(Path(__file__).resolve().parents[1]/"README.md").read_text(encoding="utf-8")[:1300]
+            context=(Path(__file__).resolve().parents[2]/"README.md").read_text(encoding="utf-8")[:1300]
         data=json.dumps(dict(destination=self.app,goal=goal[:750],project_reference=context))
         prompt=("Write one concise, self-contained prompt for a coding assistant. Preserve the goal and "
                 "constraints. Include the desired behavior, how to investigate and an acceptance check. "

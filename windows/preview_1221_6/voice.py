@@ -1,6 +1,7 @@
 """Standalone sherpa worker. No capture imports or device access in replay."""
 from pathlib import Path
 import json
+import os
 import time
 import sys
 import wave
@@ -8,7 +9,7 @@ if sys.flags.no_site:
     # Use the base executable directly so terminating QProcess closes capture.
     import site
     import os
-    venv=Path(os.environ.get("ZERO_VOICE_VENV") or os.environ.get("ZERO_VENV") or Path(__file__).resolve().parents[1]/".venv")
+    venv=Path(os.environ.get("ZERO_VOICE_VENV") or os.environ.get("ZERO_VENV") or Path(__file__).resolve().parents[2]/".venv")
     if not venv.is_absolute():
         raise RuntimeError("Use an absolute environment path")
     sys.prefix = sys.exec_prefix = str(venv)
@@ -17,9 +18,9 @@ if sys.flags.no_site:
 import numpy as np
 import sherpa_onnx as so
 
-ROOT = Path(__file__).resolve().parents[1]/".local"
-INT = ROOT/"int8"
-SILERO = ROOT/"silero_vad_v6.2.3.onnx"
+ROOT = Path(__file__).resolve().parents[2]/".local"
+INT = Path(os.environ.get("ZERO_ASR_DIR", ROOT/"int8"))
+SILERO = Path(os.environ.get("ZERO_VAD_FILE", ROOT/"silero_vad_v6.2.3.onnx"))
 
 
 def recognizer():

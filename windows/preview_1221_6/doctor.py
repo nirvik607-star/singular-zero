@@ -1,4 +1,8 @@
-"""Offline dependency check. No installer, desktop access, device enumeration or capture."""
+"""Offline dependency check for the frozen G0 1221.6 preview.
+DEPRECATED: Use windows/adapter/doctor_v2.py (or `python -B -m zero_core.app --doctor`)
+for the Stage 0 Windows 11 Gemini + oriel v0.1.3 environment check.
+No installer, desktop access, device enumeration or capture.
+"""
 import hashlib
 import os
 import subprocess
@@ -6,8 +10,9 @@ import sys
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
-LOCAL=HERE.parent/".local"
-HOST=Path(os.environ.get("ZERO_VENV",HERE.parent/".venv"))/"Scripts/python.exe"
+ROOT=HERE.parents[1]
+LOCAL=ROOT/".local"
+HOST=Path(os.environ.get("ZERO_VENV",ROOT/".venv"))/"Scripts/python.exe"
 STT=Path(os.environ["ZERO_VOICE_VENV"])/"Scripts/python.exe" if os.environ.get("ZERO_VOICE_VENV") else HOST
 
 
@@ -42,7 +47,7 @@ def check():
         path=LOCAL/"int8"/file
         report("Parakeet "+file,path.is_file() and path.stat().st_size>0)
     report("Silero VAD",(LOCAL/"silero_vad_v6.2.3.onnx").is_file())
-    report("Comet browser",(Path(os.environ["LOCALAPPDATA"])/"Perplexity/Comet/Application/comet.exe").is_file())
+    report("Comet browser",(Path(os.environ["LOCALAPPDATA"])/"Perplexity/Comet/Application/comet.exe").is_file(),optional=True)
     import semantic
     report("llama.cpp and Gemma files",semantic.MODEL.is_file() and semantic.EXE.is_file(),True)
     report("local classifier memory check",semantic.available(),True)

@@ -2,7 +2,9 @@
 
 ## Phase one · Experience first
 
-Use the [Skydive product guide](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) and a dated, side-by-side observation of the current product on each OS. Record OS, product build, permissions, model, hardware and task conditions. Update the comparison when the reference changes. An item missing from the table is still in scope if it is part of the reference experience. Reproduce look, placement, interaction timing and motion with original assets and code.
+Use the [Skydive launch announcement](https://openai.com/index/meet-skydive/) and [Skydive product guide](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) plus a dated, side-by-side observation of the current product on each OS. Record OS, product build, permissions, model, hardware and task conditions. Update the comparison when the reference changes. An item missing from the table is still in scope if it is part of the reference experience. Reproduce look, placement, interaction timing and motion with original assets and code.
+
+> **Architecture note (2026-12-22):** Parity (`G6`) remains Milestone 1 ([ADR-000](adr/ADR-000.md)). Introducing a client-side `SpendLedger`, local idle gating (`$0.00/hr` idle `[PROJECTION]`), and non-wasteful cascade routing from Day 1 ([ADR-002](adr/ADR-002.md)) eliminates dead spend without restricting frontier model quality when a task needs it.
 
 | Dimension | Required evidence for both platforms |
 | --- | --- |

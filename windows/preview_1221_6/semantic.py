@@ -5,11 +5,11 @@ import re
 import json
 import subprocess
 import time
-import psutil
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 EXE = ROOT/".local/llama/llama-completion.exe"
-MODEL = Path.home()/".lmstudio/models/lmstudio-community/gemma-3-4b-it-GGUF/gemma-3-4b-it-Q4_K_M.gguf"
+_MODEL_PATH = os.environ.get("ZERO_LOCAL_MODEL", "").strip()
+MODEL = Path(_MODEL_PATH) if _MODEL_PATH else Path("")
 PROMPT = ("What would the person like help with? Choose the closest topic by meaning, "
           "even when phrased indirectly. Return just its letter. B = browsing, going online or "
           "accessing the web. D = placing words in an input field, writing a message or dictation. "
@@ -25,7 +25,12 @@ OPTIONS = {
 
 
 def available():
-    return EXE.is_file() and MODEL.is_file() and psutil.virtual_memory().available>3500*1024*1024
+    try:
+        import psutil
+    except ImportError:
+        return False
+    return (bool(_MODEL_PATH) and EXE.is_file() and MODEL.is_file()
+            and psutil.virtual_memory().available>3500*1024*1024)
 
 
 def args():

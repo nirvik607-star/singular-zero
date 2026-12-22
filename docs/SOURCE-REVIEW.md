@@ -2,6 +2,21 @@
 
 Historical source notes. The [parity objective](PARITY.md) supersedes earlier priorities about local inference. This is a source assessment. No upstream desktop controller, installer or model was run on the owner’s computer as part of it.
 
+## 2026-12-22 UTC reconciliation
+
+See [RESEARCH-2026-12-22.md](RESEARCH-2026-12-22.md) for the full live-verified matrix, pricing cliffs, and rejected leads, and [PLAN-2026-12-22.md](PLAN-2026-12-22.md) / [ADR-001](adr/ADR-001.md) / [ADR-005](adr/ADR-005.md) for proposed selection decisions.
+
+| Component | License (live verified) | Pinned revision | Reconciliation note |
+| --- | --- | --- | --- |
+| [`YordiLorenzo/oriel`](https://github.com/YordiLorenzo/oriel) | Apache-2.0 `[VERIFIED_LIVE]` | Tag `v0.1.3`: `d2f3962a05f8db0299417bb115dea4e94cf28450` (HEAD `e846edde`) | Primary Windows UIA candidate (`<200 KB`, `AutoSetFocus=off`, 2 ms act / 21 ms tree / 44 ms act+diff, 63% WAA at `$38`/run `[AUTHOR_BENCH]`). **Critical v0.1.3 security fix** closes v0.1.0–v0.1.2 `launch` `.bat`/`.cmd`/shortcut bypass while `shell` is off `[VERIFIED_LIVE]`. Verify `SHA256SUMS` + `gh attestation verify`; build from source for signed installer (Smart App Control). |
+| [`vercel-labs/agent-desktop`](https://github.com/vercel-labs/agent-desktop) | Apache-2.0 `[VERIFIED_LIVE]` | `821a25e67d49bfb8824e643903a27dde4c418dae` (echo-paced typing + `details.typing` `76cee7d`; HEAD `433a9ca3` cursor-overlay) | Primary macOS candidate; readback-verified typing pattern. |
+| [`microsoft/Hybrid-Computer-Use`](https://github.com/microsoft/Hybrid-Computer-Use) | **MIT** `[VERIFIED_LIVE]` (plus MIT/Apache-2.0 `THIRD_PARTY_NOTICES.md`) | HEAD `3dce91a97018837ea4bf5522924e6851ec2cb4a0` | Window-layout lease & on-demand ROI crop provider (`CREATE_NO_WINDOW`, 64-step typed batching, `inventory_complete=false` hang detection). Keep one concurrent desktop owner. |
+| [`browserbase/stagehand`](https://github.com/browserbase/stagehand) | MIT `[VERIFIED_LIVE]` | Pin before import | **`localBrowser` only.** Never adopt `stagehand-python` or `BROWSERBASE_API_KEY`. Pair with Playwright (Apache-2.0), MV3 consent-scoped tab ext, and Firefox IA2 `use_dom`. |
+| [`trycua/cua`](https://github.com/trycua/cua) | Root MIT; **FSL-1.1-MIT carve-out** `[VERIFIED_LIVE]` | Quarantined | Strictly exclude `Spaces` and `libs/cua-driver-bench`. `cua-driver` (67% WAA at `$61`/run `[AUTHOR_BENCH]`) is fallback reference only. |
+| [`nadkilani/jump-master`](https://github.com/nadkilani/jump-master) | MIT `[VERIFIED_LIVE]` | `13159a7f0f3a4d2d9b0bdc71a60b3e6c83151cad` | Live diff `05f00eb4..13159a7f` = **0 changed files** `[VERIFIED_LIVE]`. Public 1.73M-token postmortem on `gemini-3.8-live` 131k limit `[RESEARCH_REPORTED]`; run synthetic rollover probe before live use. |
+| [`ChenlizheMe/deepseek-open-skydive`](https://github.com/ChenlizheMe/deepseek-open-skydive) | **`null` / no license** `[VERIFIED_LIVE]` | Concept ref only | Motion-suppression concept reference only — **zero copied code**. |
+| Voice: [`pipecat-ai/smart-turn`](https://github.com/pipecat-ai/smart-turn) v3, Kokoro-82M, `hexgrad/misaki` | **BSD-2-Clause** (`smart-turn`), Apache-2.0 (Kokoro weights, `misaki`), MIT (`kokoro-onnx`) `[VERIFIED_LIVE]` | Pin before bundling | **CRITICAL GPL-3.0 boundary** `[VERIFIED_LIVE]`: `pip install kokoro` unconditionally bundles `libespeak-ng` (GPL-3.0-or-later, `hexgrad/kokoro#247`). Zero **excludes `espeak-ng`** from shipped bundles (permissive G2P / external optional CLI / OS TTS fallback). |
+
 ## Where to start
 
 **Compare a complete Windows system with a modular contender before writing another planner.** The strongest complete-system lead from this pass is Jump Master. The strongest modular experiment pairs an existing agent loop with a single Windows driver. Those are hypotheses about fit. There is no comparable Windows task score across these projects. Use availability of source, safety, independence from a particular account, installed footprint, measured task success and time saved to decide. Popularity and the length of a feature list do not enter the score.
