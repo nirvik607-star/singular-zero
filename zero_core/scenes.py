@@ -186,6 +186,8 @@ def normalize_scene(raw: dict[str, Any]) -> Scene:
         item: dict[str, Any] = {"n": n, "role": role, "x": x, "y": y, "w": w, "h": h, "enabled": enabled, "secure": sec,
                                 "actionable": not sec and role in ACTIVATE_ROLES and enabled,
                                 "pointable_only": not sec and role in DISPLAY_ROLES and role not in ACTIVATE_ROLES}
+        if not sec and type(e.get("scroll_percent")) is int and 0 <= e["scroll_percent"] <= 100:
+            item["scroll_percent"] = e["scroll_percent"]
         if e.get("ref"):
             item["ref"] = _clean(e["ref"])
         if layer in _OVERLAY_LAYERS:

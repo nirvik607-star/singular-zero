@@ -228,7 +228,7 @@ class Panel(QWidget):
                 code = str(exc)
                 self.bus.put((epoch,"error",{"http_429":"Gemini quota limit reached.", "http_403":"Gemini denied access.",
                     "http_400":"Gemini rejected the request or key.", "http_404":"Selected model unavailable."}.get(
-                        code, "Gemini returned no usable single step. No retry.")))
+                        code, "No usable plan returned. No automatic retry.")))
             except Exception as exc:
                 detail = {"expired":"Review expired. Inspect again.", "inspect_again":"Preview expired. Inspect again.",
                           "protected_or_missing_target":"Protected or missing control. No action.",
@@ -263,6 +263,10 @@ class Panel(QWidget):
             self.caption.setText("Gemini proposal   ·   one action")
             self.primary.setText("Allow this action")
             self.status.setText("Check the target and effect. Expires in 45 seconds.")
+        elif phase == "execute" and self.trial.next_review:
+            self.preview.setPlainText(self.trial.next_review)
+            self.caption.setText("Next proposed action  ·  no extra model call")
+            self.status.setText("Previous effect verified. Review this step separately.")
         else:
             if phase == "execute":
                 self.preview.clear()

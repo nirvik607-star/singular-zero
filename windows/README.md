@@ -1,23 +1,37 @@
-# Windows
+# Windows 11 · reviewed Gemini trial
 
-This directory hosts two distinct paths:
+1. Create a Python 3.12 virtual environment in the repository root with
+   `py -3.12 -m venv .venv`. Install the Windows dependencies with
+   `.venv\Scripts\python.exe -m pip install -r windows\requirements.txt`.
+2. Get [Oriel v0.1.3](https://github.com/YordiLorenzo/oriel/releases/tag/v0.1.3).
+   Put oriel.exe and SHA256SUMS in the ignored .runtime directory in the repository root.
+   Verify the GitHub attestation with `gh attestation verify .runtime/oriel.exe -R YordiLorenzo/oriel`.
+   The driver enforces the pinned executable digest in adapter/wire.py. Do not disable Windows protections.
+3. Open `windows\Zero.cmd`. An existing Python environment may be selected via ZERO_VENV
+   and an absolute executable path via ZERO_ORIEL. Use `--v2 --doctor` for diagnostics or
+   `--legacy` for the earlier bar. Keep other desktop controllers stopped.
+4. List windows locally. Pick one disposable, non-private window. Enter a goal or
+   use Speak once if the local voice assets are present. Inspect locally, read
+   the exact goal and rows, then decide whether to send them to Google. The
+   system instruction is in [trial.py](trial.py). Labels can contain private text.
+   No automatic microphone, provider validation, screenshots or session key storage.
+5. Check the proposed target and action. Allow one step or cancel. Stay still during
+   execution. Esc inside Zero cancels pending work. Mouse or key activity can invalidate
+   an action. An in-flight effect or network request cannot be withdrawn. Check
+   the target directly after any uncertain result. Never use sensitive or production data.
 
-1. **Stage 0 Windows 11 path (`windows/adapter/` — active target):** Gemini + `oriel v0.1.3` (Apache-2.0) adapter connected to `zero_core`.
-2. **Frozen G0 1221.6 preview (`windows/preview_1221_6/` — reference baseline):** Legacy top bar, local speech worker, guarded UI Automation executor, and offscreen test suite preserved as the G0 reference.
+The initial model is Gemini 3.5 Flash-Lite. One alternate model can be selected
+manually. Estimated session budget is $0.50 with 20% reserved for uncertainty.
+Closing restarts the ledger. The actual bill depends on the provider. Diagnostics
+retain at most 96 categorical and numeric events under .runtime/latest.jsonl.
+A user must authorize every call. No background inference runs.
 
-## Stage 0: Windows 11 Gemini + `oriel v0.1.3`
+Speech reuses the preview recognizer. Set ZERO_VOICE_VENV to a compatible
+sherpa-onnx, NumPy and sounddevice environment, ZERO_ASR_DIR to the local
+Parakeet directory and ZERO_VAD_FILE to Silero. See [model provenance](../assets/voice-manifest.json).
+Typed requests work without the voice environment.
 
-Run the Stage 0 doctor and app from the repository root:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -B -m zero_core.app --doctor
-.\.venv\Scripts\python.exe -B -m zero_core.app
-```
-
-You can also invoke the v2 launcher via `windows\Zero.cmd --v2` (passes additional flags through to `zero_core.app`). The Stage 0 Windows adapter diagnostics live in `windows\adapter\doctor_v2.py`.
-
-For pinned voice model provenance and license boundaries, see [`assets/voice-manifest.json`](../assets/voice-manifest.json). Never bundle `espeak-ng` / `libespeak-ng` (GPL-3.0-or-later) into the installer; use permissive G2P or an optional user-installed CLI.
+Read [the integration notes](../docs/INTEGRATION.md) before extending the driver.
 
 ## Frozen G0 reference: Windows preview 1221.6
 

@@ -52,6 +52,10 @@ def parse_tree(text, window):
             continue
         row = dict(n=len(rows)+1, ref=ref, role=name, label=(label or "")[:120], enabled="(disabled)" not in flags,
                    x=0, y=len(rows), w=1, h=1)
+        state = re.sub(r' value=".*"', '', flags)
+        position = re.search(r"\(scrolled (\d{1,3})%", state)
+        if position:
+            row["scroll_percent"] = int(position.group(1))
         if name == "checkbox":
             row["checked"] = "on" in flags.split()
         if name in {"tab", "listitem", "treeitem", "radiobutton"}:
@@ -101,7 +105,7 @@ class OrielSession:
         name, role = step.action, row["role"]
         if name == "focus" and role == "window" and not step.args:
             return "focus", {"window":self.window}
-        if name == "scroll" and set(step.args) == {"direction"} and step.args["direction"] in ("up", "down"):
+        if name == "scroll" and (role == "window" or "scroll_percent" in row) and set(step.args) == {"direction"} and step.args["direction"] in ("up", "down"):
             args = {"window":self.window, "direction":step.args["direction"], "amount":"page", "changes":False}
             if role != "window":
                 args["id"] = row["ref"]
@@ -138,6 +142,15 @@ class OrielSession:
         new = next((r for r in after.elements if r.get("ref") == old.get("ref")), None)
         if step.action == "type":
             return bool(new and new["role"] == old["role"] and self.readback)
+        if step.action == "scroll":
+            def positions(scene):
+                return {e["ref"]:e["scroll_percent"] for e in scene.elements if "scroll_percent" in e}
+            a, b = positions(before), positions(after)
+            ref = old["ref"]
+            if step.target == 1 and len(a) == 1:
+                ref = next(iter(a))
+            direction = 1 if step.args["direction"] == "down" else -1
+            return ref in a and ref in b and (b[ref]-a[ref])*direction > 0
         if step.action == "activate" and new:
             return any(k in old and k in new and old[k] != new[k] for k in ("checked","selected"))
         # New labels alone cannot prove a scroll, navigation or goal completion.

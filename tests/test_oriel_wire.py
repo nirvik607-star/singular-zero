@@ -80,3 +80,36 @@ class ReviewedTask(unittest.TestCase):
                 t.execute()
             with self.assertRaises(ValueError):
                 t.plan("unused")
+
+
+    def test_scroll_requires_directional_progress_in_same_container(self):
+        from zero_core.scenes import normalize_scene
+        for ref, pct, expected in [("abc8", 55, True), ("abc8", 20, False), ("abc8", 5, False), ("abc9",55,False)]:
+            def listing(key, pos):
+                return TREE + f'\n[{key}] List "Options" (scrolled {pos}%, more below)'
+            trees = iter([listing("abc8",20), listing(ref,pct)])
+            s = OrielSession(lambda *args: next(trees), "42")
+            a, b = (normalize_scene(s.observe()) for _ in range(2))
+            self.assertEqual(s.verify_effect(ActionStep("scroll", 6, {"direction":"down"}), a, b), expected)
+
+    def test_one_call_two_reviews(self):
+        from windows.trial import Trial
+        from zero_core.spend import SpendLedger
+        from zero_core.telemetry import TelemetryLog
+        actions = []
+        def rpc(tool,args):
+            if tool == "tree":
+                return TREE.replace(" off"," on") if actions else TREE
+            actions.append(tool)
+            return "ok"
+        def model(*a,**k):
+            return '{"steps":[{"action":"activate","target":4},{"action":"activate","target":3}]}', {}
+        t = Trial(OrielSession(rpc,"42"),SpendLedger(),TelemetryLog(),"gemini-3.5-flash-lite",model)
+        t.inspect("change the layout and choose blue")
+        t.plan("unused")
+        self.assertEqual(t.execute().outcome,"observed")
+        self.assertEqual(actions, ["invoke"])
+        self.assertIn("Blue",t.next_review)
+        self.assertEqual(t.execute().outcome,"unverified")
+        self.assertEqual(actions, ["invoke","invoke"])
+        self.assertIsNone(t.proposal)
