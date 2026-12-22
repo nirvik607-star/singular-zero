@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-22T00:00:00Z",
+  "policy": {
+    "auto_download": false,
+    "commit_weights": false,
+    "target_root": ".local",
+    "verification": "Verify SHA-256 locally before enabling any downloaded model asset. Replace PENDING_OWNER_PIN after pinning the exact owner-chosen release artifact.",
+    "license_gate": "Permissive or attribution-compatible licenses only (MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, CC-BY-4.0). GPL/AGPL runtime dependencies must never be bundled."
+  },
+  "models": [
+    {
+      "id": "silero-vad-v6.2.3",
+      "role": "vad",
+      "upstream_repo": "https://github.com/snakers4/silero-vad",
+      "release_url": "https://github.com/snakers4/silero-vad/releases",
+      "license": "MIT",
+      "license_verified": true,
+      "files": [
+        {
+          "target_path": ".local/silero_vad_v6.2.3.onnx",
+          "filename": "silero_vad_v6.2.3.onnx",
+          "format": "onnx",
+          "sha256": "PENDING_OWNER_PIN"
+        }
+      ],
+      "notes": "Voice activity detection used by both the frozen G0 1221.6 preview and the Stage 0+ voice pipeline."
+    },
+    {
+      "id": "smart-turn-v3",
+      "role": "endpointing",
+      "upstream_repo": "https://github.com/pipecat-ai/smart-turn",
+      "release_url": "https://github.com/pipecat-ai/smart-turn/releases",
+      "license": "BSD-2-Clause",
+      "license_verified": true,
+      "files": [
+        {
+          "target_path": ".local/smart_turn_v3.onnx",
+          "filename": "smart_turn_v3.onnx",
+          "format": "onnx",
+          "sha256": "PENDING_OWNER_PIN"
+        }
+      ],
+      "notes": "Semantic end-of-turn detector. License verified as BSD-2-Clause."
+    },
+    {
+      "id": "parakeet-tdt-0.6b-v3-int8",
+      "role": "asr",
+      "upstream_repo": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+      "release_url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+      "runtime_repo": "https://github.com/k2-fsa/sherpa-onnx",
+      "license": "CC-BY-4.0",
+      "license_verified": true,
+      "attribution_required": true,
+      "quantization": "int8",
+      "files": [
+        {
+          "target_path": ".local/int8/encoder.int8.onnx",
+          "filename": "encoder.int8.onnx",
+          "format": "onnx",
+          "sha256": "PENDING_OWNER_PIN"
+        },
+        {
+          "target_path": ".local/int8/decoder.int8.onnx",
+          "filename": "decoder.int8.onnx",
+          "format": "onnx",
+          "sha256": "PENDING_OWNER_PIN"
+        },
+        {
+          "target_path": ".local/int8/joiner.int8.onnx",
+          "filename": "joiner.int8.onnx",
+          "format": "onnx",
+          "sha256": "PENDING_OWNER_PIN"
+        },
+        {
+          "target_path": ".local/int8/tokens.txt",
+          "filename": "tokens.txt",
+          "format": "text",
+          "sha256": "PENDING_OWNER_PIN"
+        }
+      ],
+      "notes": "Local sherpa-onnx nemo_transducer INT8 export. Exact export provenance and checksums must be pinned by the owner prior to release bundling."
+    },
+    {
+      "id": "kokoro-82m-onnx",
+      "role": "tts",
+      "upstream_repo": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "release_url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "license": "Apache-2.0",
+      "license_verified": true,
+      "components": [
+        {
+          "name": "hexgrad/Kokoro-82M",
+          "role": "weights",
+          "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "kokoro-onnx",
+          "role": "inference_wrapper",
+          "url": "https://github.com/thewh1teagle/kokoro-onnx",
+          "license": "MIT"
+        },
+        {
+          "name": "hexgrad/misaki",
+          "role": "g2p",
+          "url": "https://github.com/hexgrad/misaki",
+          "license": "Apache-2.0"
+        }
+      ],
+      "files": [
+        {
+          "target_path": ".local/kokoro/kokoro-v1.0.onnx",
+          "filename": "kokoro-v1.0.onnx",
+          "format": "onnx",
+          "sha256": "PENDING_OWNER_PIN"
+        },
+        {
+          "target_path": ".local/kokoro/voices-v1.0.bin",
+          "filename": "voices-v1.0.bin",
+          "format": "binary",
+          "sha256": "PENDING_OWNER_PIN"
+        }
+      ],
+      "excluded_dependencies": [
+        {
+          "name": "espeak-ng / libespeak-ng",
+          "license": "GPL-3.0-or-later",
+          "reason": "Never bundled into Apache-2.0/MIT installer; use permissive G2P or optional user-installed CLI"
+        }
+      ],
+      "notes": "Do not install `pip install kokoro` in release bundles because it unconditionally pulls libespeak-ng (GPL-3.0-or-later, hexgrad/kokoro#247). Use permissive G2P, an optional external user-installed CLI, or native OS TTS fallback."
+    }
+  ]
+}

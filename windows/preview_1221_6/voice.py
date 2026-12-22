@@ -8,7 +8,7 @@ if sys.flags.no_site:
     # Use the base executable directly so terminating QProcess closes capture.
     import site
     import os
-    venv=Path(os.environ.get("ZERO_VOICE_VENV") or os.environ.get("ZERO_VENV") or Path(__file__).resolve().parents[1]/".venv")
+    venv=Path(os.environ.get("ZERO_VOICE_VENV") or os.environ.get("ZERO_VENV") or Path(__file__).resolve().parents[2]/".venv")
     if not venv.is_absolute():
         raise RuntimeError("Use an absolute environment path")
     sys.prefix = sys.exec_prefix = str(venv)
@@ -17,7 +17,7 @@ if sys.flags.no_site:
 import numpy as np
 import sherpa_onnx as so
 
-ROOT = Path(__file__).resolve().parents[1]/".local"
+ROOT = Path(__file__).resolve().parents[2]/".local"
 INT = ROOT/"int8"
 SILERO = ROOT/"silero_vad_v6.2.3.onnx"
 

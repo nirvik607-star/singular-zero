@@ -12,7 +12,7 @@ if sys.flags.no_site and __name__=="__main__":
     import site
     sys.modules["target"]=sys.modules[__name__]
     here = Path(__file__).resolve().parent
-    env=Path(os.environ.get("ZERO_VENV",here.parent/".venv"))
+    env=Path(os.environ.get("ZERO_VENV",here.parents[1]/".venv"))
     if not env.is_absolute():
         raise RuntimeError("ZERO_VENV must be an absolute path")
     site.addsitedir(str(env/"Lib/site-packages"))

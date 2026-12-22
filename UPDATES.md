@@ -4,6 +4,7 @@ Read the newest entries first. Each row covers one focused change. Earlier rows 
 
 | UTC | Area | Change | Evidence | Next |
 | --- | --- | --- | --- | --- |
+| 2026-12-22T01:05:50Z | Windows | Quarantined 1221.6 preview, decoupled Comet/personal paths and pinned voice manifest | 27 pure-Python legacy tests passed [REPLAY]; GPL-3.0 espeak-ng excluded | Add 2026-12-22 research, plan, ADRs and license |
 | 2026-12-21T22:30:18Z | Inference | Added capped Gemini and OpenAI comparisons and tests for the local-model strategy | 18 offline checks passed. No hosted result claimed | Run the paired model trial and classify misses |
 | 2026-12-21T22:28:35Z | Shared | Ran Jump Master and LocalDive loops with simulated screens and single-use targets | Gemma passed 1/4 real-model trials. Stale actions blocked in replay | Compare stronger models before choosing an engine |
 | 2026-12-21T22:28:19Z | Shared | Added UTC edit notes, a staged check and reuse rules | Offline log tests cover recency, size and preserved history | Check each future update with the changed files |
