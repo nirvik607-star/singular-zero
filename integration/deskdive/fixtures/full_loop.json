@@ -1,0 +1,23 @@
+{
+  "final_text": "Click the declared point in the disposable editor.",
+  "first_observation": {
+    "monitor": null,
+    "expected_bounds": [0, 0, 1280, 720],
+    "minimum_width": 1280,
+    "minimum_height": 720
+  },
+  "proposal": {
+    "kind": "click",
+    "point": {"x": 0.25, "y": 0.5},
+    "button": "left",
+    "count": 1
+  },
+  "expected_primitive": {
+    "kind": "click",
+    "point": {"x": 0.25, "y": 0.5},
+    "button": "left",
+    "count": 1
+  },
+  "next_decision": "finish",
+  "expected_outcome": "completed"
+}

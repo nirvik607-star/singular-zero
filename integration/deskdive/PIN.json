@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/lymvista/DeskDive.git",
+  "commit": "49f84c1a414c021e6101989fbe41bdb88480428e",
+  "issue_text_commit": "49f84c1a414c021e6101989fbe41b88480428e (38 hex chars in Issue #3; GitHub resolves prefix 49f84c1 to the 40-char SHA above)",
+  "ref": "upstream PR #247 / DeskDive 0.4.2",
+  "license": "MIT OR Apache-2.0",
+  "approach": "proposed: pin plus local fetch into ignored .runtime/deskdive; no source is copied into Zero. Pending maintainer agreement per Issue #3."
+}
