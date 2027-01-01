@@ -22,6 +22,17 @@ The [Jump Master loop](zero_core/upstream/jump_loop.py) extracts [Freefall outer
 | [Jump Master](https://github.com/nadkilani/jump-master/blob/13159a7f0f3a4d2d9b0bdc71a60b3e6c83151cad/src/freefall/brain/prompt.py) | [text context](zero_core/upstream/jump_context.py) | [MIT](zero_core/upstream/LICENSE-jump-master) |
 | [LocalDive fork](https://github.com/harvestingmoon/localdive/tree/d87c8bd661049e81086d6fbfc3aeab831435d74d/src/localdive/agent) | [prompt and JSON call helpers](zero_core/upstream/localdive_calls.py) | [Apache 2.0](zero_core/upstream/LICENSE-localdive) |
 
+## DeskDive integration pin (not vendored; proposed)
+
+[`lymvista/DeskDive`](https://github.com/lymvista/DeskDive/tree/49f84c1a414c021e6101989fbe41bdb88480428e)
+is fetched into ignored `.runtime/deskdive` by `integration/deskdive/fetch.py`
+at commit `49f84c1a414c021e6101989fbe41bdb88480428e` (v0.4.2 / upstream PR #247),
+licensed **MIT OR Apache-2.0**. Its upstream `LICENSE-MIT`, `LICENSE-APACHE`,
+`NOTICE` and `THIRD_PARTY_LICENSES` stay with that fetched checkout; no DeskDive
+source is copied into tracked Zero files. The pin-plus-fetch approach is
+proposed pending maintainer agreement. See `integration/deskdive/README.md`
+and `BUILD-macOS.md`.
+
 ## Planned & pinned upstream dependencies (not yet vendored; 2026-12-22 audit)
 
 Dependencies are installed separately under their own terms. Full audit details live in [docs/RESEARCH-2026-12-22.md](docs/RESEARCH-2026-12-22.md).

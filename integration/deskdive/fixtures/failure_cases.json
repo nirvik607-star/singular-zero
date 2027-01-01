@@ -1,0 +1,44 @@
+{
+  "invalid_coordinates": {
+    "invalid_points": [
+      {"x": -0.01, "y": 0.5},
+      {"x": 0.5, "y": 1.01},
+      {"x": "nan", "y": 0.5}
+    ],
+    "near_miss_points": [
+      {"x": 0.0, "y": 0.0},
+      {"x": 1.0, "y": 1.0}
+    ],
+    "expected_error_fragment": "must be in [0,1]",
+    "expected_primitive": "click"
+  },
+  "stale_observation": {
+    "expected_reason": "Stale observation",
+    "near_miss_wait_ms": 1
+  },
+  "duplicate_proposal": {
+    "duplicate_id": "dup-1",
+    "near_ids": ["call-a", "call-b"],
+    "point": {"x": 0.25, "y": 0.5}
+  },
+  "failed_effect": {
+    "error": "fixture apply failure",
+    "point": {"x": 0.3, "y": 0.4}
+  },
+  "slow_reply": {
+    "delay_seconds": 4,
+    "near_miss_delay_seconds": 3,
+    "point": {"x": 0.4, "y": 0.6}
+  },
+  "missing_usage": {
+    "reply_text": "ok",
+    "model": "gemini-custom",
+    "expected_tokens": {"input": 0, "output": 0},
+    "near_miss_usage": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "expected_input": 7,
+      "expected_output": 3
+    }
+  }
+}
